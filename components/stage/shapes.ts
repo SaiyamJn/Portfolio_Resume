@@ -5,9 +5,13 @@ import { toolkit, type ShapeName } from '@/content/site';
 /** Every shape has the same number of dots, so any shape can turn into any other. */
 export const COUNT = 10240;
 
-/** What a dot's `tag` means: on or off, a place on a travelling pulse, or the number of a band. */
-export const MASK = 0;
-export const PULSE = 1;
+/**
+ * What a dot's `tag` means: the number of an ink, a place in a flow that runs through all of them, or a band that
+ * can be lit, which also is its ink. A fraction between two inks mixes their dots. The inks themselves are --inks
+ * in app/globals.css, one set of six for each ground.
+ */
+export const INK = 0;
+export const FLOW = 1;
 export const BAND = 2;
 
 export type Shape = {
@@ -16,7 +20,8 @@ export type Shape = {
   /** x, y, z, tag. A zero normal means the dot ignores the light. */
   normals: BufferAttribute;
   mode: number;
-  bands: number;
+  /** The bands that take turns in the light. */
+  bands: number[];
   /** How it is turned when nobody touches it, and how wide and high it looks that way. */
   rest: [x: number, y: number];
   size: [w: number, h: number];
@@ -42,7 +47,7 @@ function seeded(seed: number) {
 const DISTANCE = 5.7;
 
 /** Centres and scales a set of dots as seen at rest, brings it to COUNT, and orders it so neighbours travel together. */
-function finish(all: Dot[], { rest = [0, 0], sway = 0.22, mode = MASK, solid = [], fit = true }: Options = {}): Shape {
+function finish(all: Dot[], { rest = [0, 0], sway = 0.22, mode = INK, solid = [], fit = true }: Options = {}): Shape {
   const random = seeded(7);
   const turn = new Matrix4().makeRotationFromEuler(new Euler(rest[0], rest[1], 0));
   const bounds = new Box3();
@@ -81,7 +86,7 @@ function finish(all: Dot[], { rest = [0, 0], sway = 0.22, mode = MASK, solid = [
   hull?.translate(-middle[0], -middle[1], -middle[2]).scale(scale, scale, scale);
   return {
     dots: new BufferAttribute(dots, 4), normals: new BufferAttribute(normals, 4),
-    mode, bands: mode === BAND ? Math.max(...all.map((dot) => dot[7])) + 1 : 1,
+    mode, bands: mode === BAND ? [...new Set(all.map((dot) => dot[7]))].sort() : [],
     rest, size, sway, solid: hull,
   };
 }
@@ -171,13 +176,15 @@ const compass = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4)
 function extrude(
   out: Dot[],
   picture: Picture,
-  { step, depth, back = step, isInk, tag = () => 0 }: {
+  { step, depth, back = step, isInk, tag = () => 0, wall = 1 }: {
     step: number;
     depth: number;
     /** Step of the back, which is rarely seen and can do with fewer dots. */
     back?: number;
     isInk: (r: number, g: number, b: number, a: number) => boolean;
     tag?: (x: number, y: number) => number;
+    /** The ink of the sides. */
+    wall?: number;
   },
 ) {
   const { w, h, data } = picture;
@@ -251,14 +258,16 @@ function extrude(
   }
   const layers = Math.max(2, Math.round(depth / step));
   outline(step, (x, y, nx, ny, k) => {
-    for (let l = 0; l < layers; l++) out.push([x, y, ((l + (k % 2 ? 0.75 : 0.25)) / layers - 0.5) * depth, step, nx, ny, 0, tag(x, y)]);
+    for (let l = 0; l < layers; l++) out.push([x, y, ((l + (k % 2 ? 0.75 : 0.25)) / layers - 0.5) * depth, step, nx, ny, 0, wall]);
   });
 }
 
 const isDark = (r: number, _g: number, _b: number, a: number) => a > 128 && r < 128;
 const isDrawn = (_r: number, _g: number, _b: number, a: number) => a > 128;
 
-/** A sheet of paper with something on it, and more sheets behind. Blue ink becomes the accent. */
+/** A sheet of paper with something on it, and more sheets behind. The inks count as follows on the grounds it uses. */
+const [TEXT, PAPER, RED, BLUE] = [0, 1, 2, 3];
+
 function pages(draw: (c: CanvasRenderingContext2D) => void, behind: number, rest: [number, number]) {
   const [w, h, step] = [500, 700, 10];
   const { data } = raster(w, h, draw);
@@ -269,12 +278,12 @@ function pages(draw: (c: CanvasRenderingContext2D) => void, behind: number, rest
     screen(w, h, k ? step * 1.35 : step, (x, y) => {
       const i = (Math.min(h - 1, Math.round(h / 2 - y)) * w + Math.min(w - 1, Math.round(x + w / 2))) * 4;
       const inked = !k && data[i + 3] > 100;
-      const blue = inked && data[i + 2] > 128;
-      out.push([x + ox, y + oy, oz + (blue ? 26 : 0), step * (inked ? 1.05 : 0.26), 0, 0, 0, blue ? 1 : 0]);
+      const tag = !inked ? PAPER : data[i + 2] > 128 ? BLUE : data[i] > 128 ? RED : TEXT;
+      out.push([x + ox, y + oy, oz + (inked ? 14 : 0), step * (inked ? 1.05 : k ? 0.62 : 0.84), 0, 0, 0, tag]);
     });
     for (const side of [1, -1]) {
-      for (let x = -w / 2; x <= w / 2; x += step) out.push([x + ox, (side * h) / 2 + oy, oz, step * 0.62, 0, 0, 0, 0]);
-      for (let y = -h / 2; y <= h / 2; y += step) out.push([(side * w) / 2 + ox, y + oy, oz, step * 0.62, 0, 0, 0, 0]);
+      for (let x = -w / 2; x <= w / 2; x += step) out.push([x + ox, (side * h) / 2 + oy, oz, step * 0.84, 0, 0, 0, PAPER]);
+      for (let y = -h / 2; y <= h / 2; y += step) out.push([(side * w) / 2 + ox, y + oy, oz, step * 0.84, 0, 0, 0, PAPER]);
     }
     solid.push(block([ox, oy, oz - 6], [w, h, 4], 0));
   }
@@ -288,7 +297,7 @@ const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
   /** A flat halftone sheet over the whole window. The site opens from it. */
   sheet() {
     const out: Dot[] = [];
-    screen(4.4, 2.3, 0.0345, (x, y) => out.push([x, y, 0, 0.0085, 0, 0, 0, 0]));
+    screen(4.4, 2.3, 0.0345, (x, y) => out.push([x, y, 0, 0.0085, 0, 0, 0, 1 + (x / 4.4 + 0.5) * 4.9]));
     return finish(out, { fit: false, sway: 0 });
   },
 
@@ -299,7 +308,7 @@ const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
     return finish(out, { sway: 0 });
   },
 
-  /** An S, drawn as one continuous loop of work with a pulse running along it. */
+  /** An S, drawn as one continuous loop of work with all six inks running along it. */
   loop() {
     const path: Vector3[] = [];
     const arc = (cy: number, from: number, to: number, skip = 0) => {
@@ -318,8 +327,12 @@ const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
     const around = Math.round((2 * Math.PI * radius) / step);
     const { tangents, normals, binormals } = curve.computeFrenetFrames(rows);
     const out: Dot[] = [];
-    const ring = (row: number, at: Vector3, r: number, lean: number, tag: number, count: number) => {
+    let turns = 0;
+    const ring = (row: number, at: Vector3, r: number, lean: number, along: number, count: number) => {
+      turns++;
       for (let k = 0; k < count; k++) {
+        // Its place along the S, and after the point a number that spreads evenly over neighbours.
+        const tag = Math.floor(along * 4096) + ((k * 0.7548777 + turns * 0.5698403) % 1) * 0.98;
         const angle = ((k + (row % 2) / 2) / count) * Math.PI * 2;
         const side = normals[row].clone().multiplyScalar(Math.cos(angle)).addScaledVector(binormals[row], Math.sin(angle));
         const normal = side.clone().multiplyScalar(Math.sqrt(1 - lean * lean)).addScaledVector(tangents[row], lean);
@@ -336,11 +349,12 @@ const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
         ring(row, centre, Math.cos(lift) * radius, way * Math.sin(lift), row / rows, Math.max(1, Math.round(around * Math.cos(lift))));
       }
     }
-    return finish(out, { mode: PULSE, rest: [0.05, -0.32], sway: 0.3, solid: [new TubeGeometry(curve, 120, radius * 0.94, 18)] });
+    return finish(out, { mode: FLOW, rest: [0.05, -0.32], sway: 0.3, solid: [new TubeGeometry(curve, 120, radius * 0.94, 18)] });
   },
 
   /**
-   * AiRec's own output as a landscape: its content model's map of 9,737 films. Crowds rise, animation is the accent.
+   * AiRec's own output as a landscape: its content model's map of 9,737 films. Crowds rise, and the ink follows the
+   * height. Animation has an ink of its own.
    * films.bin is a 96 x 96 grid of heights, then the same grid marking where most films are animated.
    */
   async films() {
@@ -359,7 +373,7 @@ const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
     screen(2, 2, step, (x, y) => {
       const z = height(x, y);
       const n = new Vector3(height(x - 0.02, y) - height(x + 0.02, y), height(x, y - 0.02) - height(x, y + 0.02), 0.04).normalize();
-      out.push([x, y, z, step * Math.min(1, 0.3 + z * 3.4), n.x, n.y, n.z, z > 0.02 && read(x, y, 1) > 0.5 ? 1 : 0]);
+      out.push([x, y, z, step * Math.min(1.05, 0.42 + z * 3.4), n.x, n.y, n.z, z > 0.02 && read(x, y, 1) > 0.5 ? 5 : 1 + Math.min(1, z / 0.42) * 3]);
     });
     const ground = new PlaneGeometry(2, 2, 64, 64);
     const at = ground.getAttribute('position');
@@ -367,7 +381,7 @@ const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
     return finish(out, { rest: [-0.92, 0], sway: 0.14, solid: [ground] });
   },
 
-  /** Candles: solid when the price rose, open when it fell. The accent is the moving average. */
+  /** Candles in one ink for a rise and another for a fall, with the moving average running through them. */
   candles() {
     const random = seeded(23);
     const out: Dot[] = [];
@@ -382,7 +396,7 @@ const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
       const x = (i - (count - 1) / 2) * gap;
       const [top, bottom] = [Math.max(open, price), Math.min(open, price)];
       const size = [0.07, Math.max(0.05, top - bottom), 0.07];
-      box(out, [x, (top + bottom) / 2, 0], size, step, { size: price >= open ? 1.1 : 0.45 });
+      box(out, [x, (top + bottom) / 2, 0], size, step, { size: 1.12, tag: price >= open ? 1 : 2 });
       solid.push(block([x, (top + bottom) / 2, 0], size));
       for (let y = bottom - random() * 0.16, end = top + 0.05 + random() * 0.12; y < end; y += step) {
         if (y < bottom || y > top) out.push([x, y, 0, step * 0.62, 0, 0, 0, 0]);
@@ -395,7 +409,7 @@ const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
     const track = new CatmullRomCurve3(average.map((y, i) => new Vector3((i - (count - 1) / 2) * gap, y - 0.02, 0.13)));
     for (let i = 0; i <= 240; i++) {
       const p = track.getPointAt(i / 240);
-      out.push([p.x, p.y, p.z, 0.0165, 0, 0, 0, 1]);
+      out.push([p.x, p.y, p.z, 0.0165, 0, 0, 0, 3]);
     }
     const floor = Math.min(...out.map((d) => d[1])) - 0.05;
     screen(count * gap + 0.1, 0.62, 0.042, (x, z) => out.push([x, floor, z, 0.0062, 0, 0, 0, 0]));
@@ -418,7 +432,7 @@ const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
       c.fill();
     });
     extrude(out, frame, { step, depth: 120, isInk: isDrawn });
-    extrude(out, core, { step, depth: 108, isInk: isDrawn, tag: () => 1 });
+    extrude(out, core, { step, depth: 108, isInk: isDrawn, tag: () => 2, wall: 3 });
     const solid = [
       block([0, 160, 0], [392, 72, 120], 8), block([0, -160, 0], [392, 72, 120], 8),
       block([160, 0, 0], [72, 392, 120], 8), block([-160, 0, 0], [72, 392, 120], 8),
@@ -427,7 +441,7 @@ const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
     return finish(out, { rest: [0.3, -0.58], sway: 0.34, solid });
   },
 
-  /** Wally's logo. The clasp is the accent. */
+  /** Wally's logo: the wallet, two cards and the clasp, each in its own ink. */
   async wallet() {
     // The button on the clasp is smaller than two dots, so it is cut a little wider to read as a ring.
     const picture = await photo('/wally.png', 444, (c) => {
@@ -436,13 +450,15 @@ const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
       c.fill();
     });
     const out: Dot[] = [];
-    extrude(out, picture, { step: 6.2, depth: 52, back: 10, isInk: isDark, tag: (x, y) => (Math.hypot(Math.min(0, x - 97), y + 60) < 54 ? 1 : 0) });
+    extrude(out, picture, { step: 6.2, depth: 52, back: 10, isInk: isDark, wall: 4, tag: (x, y) => (Math.hypot(Math.min(0, x - 97), y + 60) < 54 ? 1 : y < 100 ? 0 : y > 152 + x * 0.62 ? 2 : 3) });
     return finish(out, { rest: [0.14, -0.5], sway: 0.32 });
   },
 
   invoice() {
     return pages((c) => {
+      c.fillStyle = '#f00';
       c.fillRect(48, 52, 92, 44);
+      c.fillStyle = '#000';
       lines(c, 340, 52, [112, 80], 12, 28);
       lines(c, 48, 150, [170, 130, 150], 11, 26);
       c.fillRect(48, 268, 404, 10);
@@ -472,6 +488,7 @@ const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
       }
       c.fillRect(266, 326, 186, 10);
       c.fillRect(266, 436, 186, 10);
+      c.fillStyle = '#f00';
       [40, 62, 34, 78, 56].forEach((bar, i) => c.fillRect(278 + i * 35, 430 - bar, 20, bar));
     }, 1, [0.08, 0.46]);
   },
@@ -487,7 +504,9 @@ const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
       const light = (r * 0.3 + g * 0.59 + b * 0.11) / 255;
       // Pale grey is the backdrop of the picture, not the person.
       if (light > 0.9 || (light > 0.78 && r - b < 40)) return;
-      out.push([x, y, 0, step * 1.12 * (1 - light) ** 0.7, 0, 0, 0, b > 140 && b > r + 40 ? 1 : 0]);
+      const [blue, warm] = [b > 140 && b > r + 40, r - b > 60];
+      // Amber and skin differ in how much blue they hold.
+      out.push([x, y, 0, step * (blue || warm ? 1 : 1.12 * (1 - light) ** 0.7), 0, 0, 0, blue ? 1 : warm ? (b < 70 ? 4 : 2) : 0]);
     });
     return finish(out, { rest: [0, 0.16], sway: 0.2 });
   },
@@ -496,8 +515,8 @@ const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
   layers() {
     const out: Dot[] = [];
     const solid: BufferGeometry[] = [];
-    [0.62, 0, -0.62].forEach((y, tag) => {
-      box(out, [0, y, 0], [1.5, 0.12, 1.5], 0.042, { tag, size: 0.95 });
+    [0.62, 0, -0.62].forEach((y, i) => {
+      box(out, [0, y, 0], [1.5, 0.12, 1.5], 0.042, { tag: [1, 3, 4][i], size: 0.95 });
       solid.push(block([0, y, 0], [1.5, 0.12, 1.5]));
     });
     return finish(out, { rest: [0.5, 0.72], sway: 0.16, mode: BAND, solid });

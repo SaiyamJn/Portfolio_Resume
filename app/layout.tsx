@@ -4,8 +4,8 @@ import { Behaviour } from '@/components/Behaviour';
 import { Nav } from '@/components/Nav';
 import { Stage } from '@/components/stage/Stage';
 import { person, social } from '@/content/site';
-import 'lenis/dist/lenis.css';
 import './globals.css';
+import './reveal.css';
 
 const sans = Mona_Sans({ subsets: ['latin'], axes: ['wdth'], variable: '--font-sans' });
 
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 };
 
-export const viewport: Viewport = { themeColor: '#f3f3f0' };
+export const viewport: Viewport = { themeColor: '#fbf0eb' };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import { Form } from '@/components/Form';
-import { picture } from '@/components/sections';
+import { picture, setting } from '@/components/sections';
 import s from '@/components/sections.module.css';
+import { Words } from '@/components/Words';
 import { projects, social } from '@/content/site';
 import c from './case.module.css';
 
@@ -21,10 +23,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** A hundred tests as a hundred dots. The hits are large, so it reads without colour too. */
 function Hundred({ hits, label }: { hits: number; label: string }) {
   return (
-    <figure>
+    <figure data-reveal="dots">
       <svg viewBox="0 0 100 100" role="img" aria-label={`${hits} of 100 dots filled`}>
         {Array.from({ length: 100 }, (_, i) => (
-          <circle key={i} cx={(i % 10) * 10 + 5} cy={Math.floor(i / 10) * 10 + 5} r={i < hits ? 4.3 : 1.2} className={i < hits ? c.hit : undefined} />
+          <circle key={i} cx={(i % 10) * 10 + 5} cy={Math.floor(i / 10) * 10 + 5} r={i < hits ? 4.3 : 1.2} className={i < hits ? c.hit : undefined} style={i < hits ? { '--n': i } as CSSProperties : undefined} />
         ))}
       </svg>
       <figcaption><strong>{hits}%</strong> {label}</figcaption>
@@ -45,8 +47,8 @@ export default async function Case({ params }: Props) {
       {row.map(({ src, alt, caption, image }) => (
         <li key={src} style={{ flexGrow: image.width / image.height }}>
           <figure>
-            <Image src={image} alt={alt} placeholder="blur" sizes="(min-width: 900px) 90vw, 100vw" />
-            <figcaption className={s.note}>{caption}</figcaption>
+            <div className={c.print} data-reveal="print"><Image src={image} alt={alt} placeholder="blur" sizes="(min-width: 900px) 90vw, 100vw" /></div>
+            <figcaption>{caption}</figcaption>
           </figure>
         </li>
       ))}
@@ -56,30 +58,34 @@ export default async function Case({ params }: Props) {
 
   return (
     <main id="content">
-      <section className={`wrap ${c.hero}`} data-ground="ink">
-        <div className={c.head}>
-          <h1 className={c.name}>{p.name}</h1>
+      {/* The same sheet as on the home page, so a project opens where it stood. */}
+      <section className={`wrap ${s.project}`} data-ground={p.ground}>
+        <h1 className={s.projectName} style={setting(p.name)} data-reveal="words" data-state="in"><Words>{p.name}</Words></h1>
+        <div className={`${s.copy} ${c.head}`}>
           <p className={s.line}>{p.line}</p>
+          <dl className={c.facts}>
+            <div><dt>Role</dt><dd>{p.role}</dd></div>
+            <div><dt>Year</dt><dd>{p.year}</dd></div>
+          </dl>
           {p.links.length > 0 && (
-            <div className={`actions ${c.links}`}>
+            <div className="actions">
               {p.links.map(({ label, href }, i) => (
                 <a key={href} className={i ? 'link' : 'button'} href={href} target="_blank" rel="noopener">{label}</a>
               ))}
             </div>
           )}
         </div>
-        <Form shape={p.shape} alt={p.shapeAlt} note={p.shapeNote} className={c.form} />
+        <Form shape={p.shape} alt={p.shapeAlt} note={p.shapeNote} className={s.projectForm} />
       </section>
 
-      <section className={`wrap ${c.body}`} data-ground="paper">
-        <p className={c.summary}>{p.summary}</p>
+      <section className={`wrap ${c.body}`} data-ground="blush" data-tint={p.ground}>
+        <p className={c.summary} data-reveal="">{p.summary}</p>
         <div className={c.split}>
-          <dl className={c.facts}>
-            <div><dt>Role</dt><dd>{p.role}</dd></div>
-            <div><dt>Year</dt><dd>{p.year}</dd></div>
-            <div><dt>Built with</dt><dd>{p.stack.join(', ')}</dd></div>
-          </dl>
-          <ul className={s.points}>
+          <div data-reveal="">
+            <h2 className={s.small}>Built with</h2>
+            <p className={c.stack}>{p.stack.join(', ')}</p>
+          </div>
+          <ul className={s.points} data-reveal="">
             {p.points.map((point) => <li key={point}>{point}</li>)}
           </ul>
         </div>
@@ -88,7 +94,7 @@ export default async function Case({ params }: Props) {
 
         {p.share && (
           <div className={c.split}>
-            <h2 className={c.title}>{p.share.question}</h2>
+            <h2 className={c.title} data-reveal="words"><Words>{p.share.question}</Words></h2>
             <div className={c.share}>
               {p.share.results.map((r) => <Hundred key={r.label} {...r} />)}
             </div>
@@ -97,24 +103,29 @@ export default async function Case({ params }: Props) {
         {p.figures && (
           <dl className={c.figures}>
             {p.figures.map(({ value, label }) => (
-              <div key={value}><dt>{value}</dt><dd>{label}</dd></div>
+              <div key={value}><dt data-reveal="words"><Words>{value}</Words></dt><dd data-reveal="">{label}</dd></div>
             ))}
           </dl>
         )}
-        {p.figuresNote && <p className={c.method}>{p.figuresNote}</p>}
+        {p.figuresNote && <p className={c.method} data-reveal="">{p.figuresNote}</p>}
 
         <div className={c.split}>
-          <h2 className={c.title}>What I did</h2>
+          <h2 className={c.title} data-reveal="words"><Words>What I did</Words></h2>
           <ul className={c.mine}>
-            {p.mine.map((line) => <li key={line}><div className={`dotted ${s.rule}`} />{line}</li>)}
+            {p.mine.map((line) => (
+              <li key={line} data-reveal="">
+                <div className={`dotted ${s.rule}`} />
+                <p>{line}</p>
+              </li>
+            ))}
           </ul>
         </div>
 
-        <h2 className={c.title}>How it fits together</h2>
+        <h2 className={c.title} data-reveal="words"><Words>How it fits together</Words></h2>
         <ol className={c.system}>
-          {p.system.map(({ tier, nodes }) => (
-            <li key={tier}>
-              <h3 className={s.small}>{tier}</h3>
+          {p.system.map(({ tier, nodes }, i) => (
+            <li key={tier} style={{ '--deep': (i + 1) / p.system.length } as CSSProperties} data-reveal="">
+              <h3>{tier}</h3>
               <ul>
                 {nodes.map(([name, does]) => <li key={name}><strong>{name}</strong>{does}</li>)}
               </ul>
@@ -126,13 +137,17 @@ export default async function Case({ params }: Props) {
         {(p.shotsNote || p.credits) && <p className={c.method}>{[p.credits, p.shotsNote].filter(Boolean).join(' ')}</p>}
       </section>
 
-      <section className={`wrap ${c.next}`} data-ground="ink">
-        <Link href={`/work/${next.slug}`} className={c.nextLink}>
-          <span className={s.small}>Next project</span>
-          <h2 className={c.name}>{next.name}</h2>
-          <span className={s.line}>{next.line}</span>
-        </Link>
-        <Form shape={next.shape} alt={next.shapeAlt} className={c.form} />
+      <section className={`wrap ${s.project}`} data-ground={next.ground}>
+        <h2 className={s.projectName} style={setting(next.name)} data-reveal="words">
+          <Link href={`/work/${next.slug}`}><span className="visually-hidden">Next project: </span><Words>{next.name}</Words></Link>
+        </h2>
+        <div className={s.copy} data-reveal="">
+          <p className={s.line}>{next.line}</p>
+          <div className={`actions ${c.go}`}>
+            <Link className="button" href={`/work/${next.slug}`} aria-hidden="true" tabIndex={-1}>Next project</Link>
+          </div>
+        </div>
+        <Form shape={next.shape} alt={next.shapeAlt} className={s.projectForm} />
       </section>
     </main>
   );

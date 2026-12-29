@@ -1,34 +1,29 @@
-/* Phones first. Wide layouts start at 900px. */
+/* The first and the last sheet are those of the home page. Everything between them is here.
+   Phones first. Wide layouts start at 900px. */
 
-.hero,
-.next {
+.facts {
   display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  gap: 2rem;
-  min-height: 100svh;
-  padding-top: calc(var(--nav) + 0.5rem);
-  padding-bottom: 3rem;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.75rem;
+  margin-block: 1.6rem 1.9rem;
 }
 
-.form > div {
-  height: min(88vw, 48svh);
+.facts dt {
+  color: var(--soft);
+  font-size: var(--step--1);
 }
 
-.name {
-  font-size: clamp(3.25rem, 1.2rem + 7.6vw, 9rem);
-  letter-spacing: -0.045em;
-  line-height: 0.95;
-  margin-left: -0.05em;
+.facts dd {
+  font-weight: 600;
 }
 
-.links {
+.go {
   margin-top: 1.9rem;
 }
 
 /* ---------- Body ---------- */
 .body {
-  padding-block: var(--section);
+  padding-block: var(--section) calc(var(--section) + var(--edge) * 0.5);
 }
 
 .summary {
@@ -50,19 +45,9 @@
   margin-block: 0;
 }
 
-.facts {
-  display: grid;
-  gap: 1.1rem;
-  align-content: start;
-}
-
-.facts dt {
-  color: var(--soft);
-  font-size: var(--step--1);
-}
-
-.facts dd {
+.stack {
   max-width: 34ch;
+  margin-top: 0.4rem;
   font-weight: 600;
 }
 
@@ -96,6 +81,36 @@
 
 .hit {
   fill: var(--accent);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* What it is compared with stays in the ink of the text. */
+.share figure + figure .hit {
+  fill: var(--fg);
+}
+
+/* The hits come in one after another. */
+@media (prefers-reduced-motion: no-preference) {
+  .share figure[data-state='wait'] .hit {
+    scale: 0.28;
+    fill: var(--fg);
+  }
+
+  .share figure[data-state='in'] .hit {
+    animation: hit 0.7s var(--out) calc(var(--n) * 45ms) backwards;
+  }
+}
+
+@keyframes hit {
+  from {
+    scale: 0.28;
+    fill: var(--fg);
+  }
+
+  40% {
+    scale: 1.25;
+  }
 }
 
 .share figcaption {
@@ -146,15 +161,25 @@
   margin-bottom: 1.2rem;
 }
 
+.mine p {
+  max-width: 46ch;
+}
+
 /* ---------- System ---------- */
 .system {
   margin-top: 2.5rem;
 }
 
+/* The project's own colour, deeper with every layer. */
 .system > li {
-  padding: 1.25rem clamp(1.1rem, 2.5vw, 2rem) 1.5rem;
+  padding: 1.35rem clamp(1.1rem, 2.5vw, 2rem) 1.6rem;
   border-radius: 16px;
-  background: color-mix(in srgb, var(--fg) 5%, transparent);
+  background: color-mix(in srgb, var(--tint) calc(12% + var(--deep) * 68%), var(--bg));
+}
+
+.system h3 {
+  font-size: var(--step-1);
+  letter-spacing: -0.02em;
 }
 
 /* Between two layers, dots run down. */
@@ -187,7 +212,7 @@
 }
 
 .system ul li {
-  color: var(--soft);
+  color: color-mix(in srgb, var(--fg) 84%, transparent);
   line-height: 1.4;
 }
 
@@ -209,42 +234,30 @@
   margin-top: 3rem;
 }
 
+.print {
+  --plate: var(--tint);
+  overflow: hidden;
+  border-radius: 12px;
+}
+
 .gallery img {
   width: 100%;
-  border-radius: 10px;
-  outline: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
-  outline-offset: -1px;
+}
+
+.gallery figcaption {
+  max-width: 40ch;
+  margin-top: 1rem;
+  color: var(--soft);
+  font-size: var(--step--1);
+  line-height: 1.45;
 }
 
 .gallery[data-phone] {
   grid-template-columns: 1fr 1fr;
 }
 
-.gallery[data-phone] img {
+.gallery[data-phone] .print {
   border-radius: clamp(18px, 2.4vw, 34px);
-}
-
-/* ---------- Next ---------- */
-.nextLink {
-  text-decoration: none;
-}
-
-.nextLink span {
-  display: block;
-}
-
-.nextLink h2 {
-  margin-block: 0.9rem 0;
-}
-
-@media (hover: hover) {
-  .nextLink:hover h2 {
-    color: var(--accent);
-  }
-}
-
-.nextLink h2 {
-  transition: color 0.3s;
 }
 
 /* ---------- Wide ---------- */
@@ -261,40 +274,10 @@
 }
 
 @media (min-width: 900px) {
-  .hero,
-  .next,
   .split {
     display: grid;
     grid-template-columns: repeat(12, 1fr);
     column-gap: var(--gap);
-  }
-
-  .hero,
-  .next {
-    align-items: end;
-    padding-bottom: 3.5rem;
-  }
-
-  .head,
-  .nextLink {
-    grid-row: 1;
-    grid-column: 1 / 8;
-    z-index: 1;
-  }
-
-  .form {
-    grid-row: 1;
-    grid-column: 7 / -1;
-    align-self: center;
-  }
-
-  .form > div {
-    height: min(46vw, 74svh);
-  }
-
-  .form figcaption {
-    margin-inline: auto;
-    text-align: center;
   }
 
   .split > :first-child {

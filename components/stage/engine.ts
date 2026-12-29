@@ -4,7 +4,7 @@ import {
 } from 'three';
 import type { ShapeName } from '@/content/site';
 import { BAND, COUNT, prepare, shape, type Shape } from './shapes';
-import { fragment, TRAIL, vertex } from './shaders';
+import { fragment, INKS, TRAIL, vertex } from './shaders';
 
 /**
  * One field of dots for the whole site. Elements with `data-shape` say what it should form and where:
@@ -33,13 +33,15 @@ export function start(canvas: HTMLCanvasElement, still: boolean) {
   geometry.setDrawRange(0, COUNT);
 
   const uniforms = {
-    uMorph: { value: 0 }, uShow: { value: 1 }, uTime: { value: 0 }, uPixels: { value: 1 }, uFocal: { value: 1 }, uDark: { value: 0 }, uPulse: { value: 0 },
+    uMorph: { value: 0 }, uShow: { value: 1 }, uTime: { value: 0 }, uPixels: { value: 1 }, uFocal: { value: 1 },
+    uFlow: { value: 0 }, uEdge: { value: 0 }, uBurst: { value: 0 },
     uMode: { value: new Vector2() },
+    /** The colours of two sheets, the upper one first, and whether their inks are lighter than the sheet. */
+    uInks: { value: Array.from({ length: INKS * 2 }, () => new Vector3()) },
+    uDark: { value: new Vector2() },
     uBands: { value: new Float32Array(8) },
     uLight: { value: new Vector3(-0.4, 0.6, 0.7).normalize() },
     uTrail: { value: Array.from({ length: TRAIL }, () => new Vector3()) },
-    uInk: { value: new Vector3() },
-    uAccent: { value: new Vector3() },
   };
   const points = new Points(geometry, new ShaderMaterial({ uniforms, vertexShader: vertex, fragmentShader: fragment, transparent: true, depthWrite: false }));
   points.frustumCulled = false;
@@ -66,10 +68,19 @@ export function start(canvas: HTMLCanvasElement, still: boolean) {
   watcher.observe(canvas);
   resize();
 
-  const style = getComputedStyle(document.documentElement);
-  const colour = (name: string, into: Vector3) => {
-    const [r = 0, g = 0, b = 0] = (style.getPropertyValue(name).match(/[\d.]+/g) ?? []).map(Number);
-    return into.set(r / 255, g / 255, b / 255);
+  /** The sheet of colour an element is printed on, read once per page. */
+  type Sheet = { el: Element; inks: number[][]; dark: number };
+  const sheets = new Map<Element, Sheet>();
+  const sheetOf = (anchor: Element) => {
+    const el = anchor.closest('[data-ground]')!;
+    let sheet = sheets.get(el);
+    if (!sheet) {
+      const style = getComputedStyle(el);
+      const inks = (style.getPropertyValue('--inks').match(/[\da-f]{6}/gi) ?? []).map((hex) => [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255));
+      const green = Number(style.getPropertyValue('--bg').match(/[\d.]+/g)?.[1]) / 255;
+      sheets.set(el, (sheet = { el, inks, dark: inks[0][1] > green ? 1 : 0 }));
+    }
+    return sheet;
   };
 
   let shown: [Shape, Shape] | undefined;
@@ -85,11 +96,12 @@ export function start(canvas: HTMLCanvasElement, still: boolean) {
 
   // The pointer: turns the light, leaves ink, and spins a shape when dragged.
   const pointer = { x: 0, y: 0, lastX: 0, lastY: 0, next: 0 };
-  const spin = { x: 0, y: 0, vx: 0, vy: 0, held: false };
+  const spin = { x: 0, y: 0, vx: 0, vy: 0, held: false, moved: 0 };
   const onMove = (e: PointerEvent) => {
     pointer.x = e.clientX;
     pointer.y = e.clientY;
     if (spin.held) {
+      spin.moved += Math.abs(e.movementX) + Math.abs(e.movementY);
       spin.vy = e.movementX * 0.007;
       spin.vx = e.movementY * 0.004;
       spin.y += spin.vy;
@@ -103,10 +115,13 @@ export function start(canvas: HTMLCanvasElement, still: boolean) {
   const onDown = (e: PointerEvent) => {
     if (e.button === 0 && (e.target as Element).closest?.('[data-shape]:not([data-shape="none"])')) {
       spin.held = true;
+      spin.moved = 0;
       document.documentElement.dataset.turning = '';
     }
   };
-  const onUp = () => {
+  const onUp = (e: PointerEvent) => {
+    // A click, not a drag: the shape bursts.
+    if (spin.held && spin.moved < 6 && e.type === 'pointerup' && !still) burst = 0;
     spin.held = false;
     delete document.documentElement.dataset.turning;
   };
@@ -122,10 +137,13 @@ export function start(canvas: HTMLCanvasElement, still: boolean) {
   let current: { shape: Shape; place: Place } | undefined;
   let jump: { shape: Shape; place: Place; t: number } | undefined;
   let prepared = false;
+  /** Seconds since a shape was last clicked. */
+  let burst = 9;
 
   /** Call after the page changes. The dots travel from where they are to the new page's first shape. */
   const refresh = () => {
     anchors = [...document.querySelectorAll<HTMLElement>('[data-shape]')];
+    sheets.clear();
     if (current && !still) jump = { ...current, t: 0 };
     prepared = false;
   };
@@ -218,17 +236,21 @@ export function start(canvas: HTMLCanvasElement, still: boolean) {
     const time = uniforms.uTime.value;
     uniforms.uMorph.value = m;
     uniforms.uShow.value = show;
-    uniforms.uPulse.value = (time * 0.16) % 1;
+    uniforms.uFlow.value = (time * 0.07) % 1;
+    burst += dt;
+    uniforms.uBurst.value = burst < 0.16 ? 1 - (1 - burst / 0.16) ** 3 : ease(1 - clamp((burst - 0.16) / 1.3));
     uniforms.uPixels.value = place.scale * renderer.getPixelRatio();
-    colour('--fg', uniforms.uInk.value);
-    colour('--accent', uniforms.uAccent.value);
-    uniforms.uDark.value = uniforms.uInk.value.y;
+
+    const [upper, lower] = [sheetOf(from.el), sheetOf(to.el)];
+    [upper, lower].forEach(({ inks }, side) => inks.forEach((ink, k) => uniforms.uInks.value[side * INKS + k].fromArray(ink)));
+    uniforms.uDark.value.set(upper.dark, lower.dark);
+    uniforms.uEdge.value = height / 2 - lower.el.getBoundingClientRect().top;
 
     // A band is chosen by the element, or they take turns.
-    const { mode, bands: count } = m < 0.5 ? a : b;
-    const chosen = nearest.dataset.band ?? String(Math.floor(time / 1.8) % count);
+    const { mode, bands } = m < 0.5 ? a : b;
+    const chosen = nearest.dataset.band ?? String(bands[Math.floor(time / 1.8) % bands.length]);
     if (mode === BAND) {
-      uniforms.uBands.value.forEach((v, k, bands) => (bands[k] = settle(v, chosen.split(',').includes(String(k)) ? 1 : 0, 7, dt)));
+      uniforms.uBands.value.forEach((v, k, all) => (all[k] = settle(v, chosen.split(',').includes(String(k)) ? 1 : 0, 7, dt)));
     }
     for (const point of uniforms.uTrail.value) point.z *= Math.exp(-1.7 * dt);
 

@@ -1,37 +1,144 @@
-/* ---------- Colour ----------
-   Three grounds and one accent. Sections name their ground with data-ground,
-   and the whole page fades to it. */
-@property --bg { syntax: '<color>'; inherits: true; initial-value: #f3f3f0; }
-@property --fg { syntax: '<color>'; inherits: true; initial-value: #0b0c12; }
-@property --soft { syntax: '<color>'; inherits: true; initial-value: #595b66; }
-@property --accent { syntax: '<color>'; inherits: true; initial-value: #1f3dff; }
-
+/* ---------- Inks ----------
+   Taken from the portrait in public/pfp.png and the posters in content/images, and made a little stronger. */
 :root {
-  --bg: #f3f3f0;
-  --fg: #0b0c12;
-  --soft: #595b66;
-  --accent: #1f3dff;
+  --plum: #21121f;
+  --blush: #fbf0eb;
+  --indigo: #5b3ff0;
+  --vermilion: #ff4320;
+  --amber: #ffb21c;
+  --coral: #ff9673;
+  --green: #0b5a48;
+  --mint: #8fe6c4;
+  --violet: #8f7bff;
+}
+
+/* ---------- Grounds ----------
+   Every section names the sheet of colour it is printed on, with data-ground.
+   --inks are the six colours its dots may use, in the order components/stage/shapes.ts counts them. */
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #fbf0eb; }
+@property --fg { syntax: '<color>'; inherits: true; initial-value: #21121f; }
+
+:root,
+[data-ground='blush'] {
+  --bg: var(--blush);
+  --fg: var(--plum);
+  --soft: #6f5a69;
+  --accent: var(--indigo);
   --on-accent: #fff;
-  transition: --bg 0.7s ease, --fg 0.7s ease, --soft 0.7s ease, --accent 0.7s ease;
+  --fill: var(--plum);
+  --on-fill: var(--blush);
+  --inks: var(--plum) var(--indigo) var(--coral) var(--vermilion) var(--amber) var(--green);
 }
 
-/* The :has() rule paints an ink page correctly before any script runs. */
-:root[data-ground='ink'],
-:root:not([data-ground]):has(main > [data-ground='ink']:first-child) {
-  --bg: #0b0c12;
-  --fg: #f3f3f0;
-  --soft: #a0a2ae;
-  --accent: #6a80ff;
-  --on-accent: #0b0c12;
+[data-ground='plum'] {
+  --bg: var(--plum);
+  --fg: var(--blush);
+  --soft: #c9b4c3;
+  --accent: var(--amber);
+  --on-accent: var(--plum);
+  --fill: var(--blush);
+  --on-fill: var(--plum);
+  --inks: var(--ink-0) var(--ink-1) var(--ink-2) var(--ink-3) var(--ink-4) var(--ink-5);
+  --ink-0: var(--blush);
+  --ink-1: var(--violet);
+  --ink-2: var(--vermilion);
+  --ink-3: var(--coral);
+  --ink-4: var(--amber);
+  --ink-5: var(--mint);
 }
 
-:root[data-ground='accent'] {
-  --bg: #1f3dff;
+[data-ground='green'] {
+  --bg: var(--green);
+  --fg: var(--blush);
+  --soft: #c2ddd2;
+  --accent: var(--amber);
+  --on-accent: var(--plum);
+  --fill: var(--blush);
+  --on-fill: var(--plum);
+  --inks: var(--blush) var(--mint) var(--coral) var(--amber) var(--vermilion) var(--violet);
+}
+
+[data-ground='amber'] {
+  --bg: var(--amber);
+  --fg: var(--plum);
+  --soft: #54331c;
+  --accent: var(--plum);
+  --on-accent: var(--blush);
+  --fill: var(--blush);
+  --on-fill: var(--plum);
+  --inks: var(--plum) var(--vermilion) var(--indigo) var(--violet) var(--green) var(--blush);
+}
+
+[data-ground='indigo'] {
+  --bg: var(--indigo);
   --fg: #fff;
-  --soft: #dde2ff;
-  --accent: #0b0c12;
-  --on-accent: #fff;
-  --ring: #fff;
+  --soft: #dcd5ff;
+  --accent: var(--amber);
+  --on-accent: var(--plum);
+  --fill: #fff;
+  --on-fill: var(--plum);
+  --inks: var(--blush) var(--amber) var(--coral) var(--mint) var(--plum) var(--vermilion);
+}
+
+[data-ground='vermilion'] {
+  --bg: var(--vermilion);
+  --fg: var(--plum);
+  --soft: var(--plum);
+  --accent: var(--plum);
+  --on-accent: var(--blush);
+  --fill: var(--blush);
+  --on-fill: var(--plum);
+  --inks: var(--plum) var(--blush) var(--amber) var(--indigo) var(--plum) var(--coral);
+}
+
+[data-ground='coral'] {
+  --bg: var(--coral);
+  --fg: var(--plum);
+  --soft: #4d2732;
+  --accent: var(--plum);
+  --on-accent: var(--blush);
+  --fill: var(--blush);
+  --on-fill: var(--plum);
+  --inks: var(--plum) var(--blush) var(--vermilion) var(--indigo) var(--green) var(--amber);
+}
+
+/* A project's colours on the pale sheet of its own page: one for marks, one for surfaces. */
+[data-tint='plum'] { --accent: var(--indigo); --tint: var(--violet); }
+[data-tint='green'] { --accent: var(--green); --on-accent: var(--blush); --tint: var(--mint); }
+[data-tint='amber'] { --accent: var(--vermilion); --on-accent: var(--plum); --tint: var(--amber); }
+[data-tint='indigo'] { --accent: var(--indigo); --tint: var(--violet); }
+[data-tint='vermilion'] { --accent: var(--vermilion); --on-accent: var(--plum); --tint: var(--vermilion); }
+
+/* A project's colour on a small thing, such as a button that leads to it. */
+[data-sheet='plum'] { --chip: var(--violet); }
+[data-sheet='green'] { --chip: var(--mint); }
+[data-sheet='amber'] { --chip: var(--amber); }
+[data-sheet='indigo'] { --chip: var(--indigo); --on-chip: #fff; }
+[data-sheet='vermilion'] { --chip: var(--vermilion); }
+
+/* The sheet lies behind the canvas, and the text in front of it. Its upper edge is a halftone: rows of dots that
+   grow until they are one surface, laid over the end of the sheet above. */
+main [data-ground] {
+  position: relative;
+  color: var(--fg);
+  /* A link to a sheet fills the window with it. The padding is for what gets the focus, which the bar must not cover. */
+  scroll-margin-top: calc(-1 * var(--nav));
+}
+
+main [data-ground]::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--edge)) 0 0;
+  background: var(--bg);
+  mask:
+    var(--halftone) 0 0 / 16px var(--edge) repeat-x,
+    linear-gradient(#000 0 0) 0 100% / 100% calc(100% - var(--edge) + 1px) no-repeat;
+}
+
+:where(main [data-ground] > :not([data-ground], dialog)) {
+  position: relative;
+  z-index: 1;
 }
 
 /* ---------- Type scale and space ----------
@@ -47,8 +154,11 @@
 
   --gutter: clamp(1.25rem, 4vw, 4.5rem);
   --gap: clamp(1rem, 2vw, 2rem);
-  --section: clamp(6rem, 13vw, 12rem);
+  --section: clamp(5.5rem, 10.5vw, 10rem);
   --nav: 4.75rem;
+  --edge: 112px;
+  /* Seven rows of dots that grow until they are one surface. */
+  --halftone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='112'%3E%3Ccircle cx='8' cy='7' r='1.77'/%3E%3Ccircle cx='0' cy='21' r='2.87'/%3E%3Ccircle cx='16' cy='21' r='2.87'/%3E%3Ccircle cx='8' cy='35' r='4.04'/%3E%3Ccircle cx='0' cy='49' r='5.24'/%3E%3Ccircle cx='16' cy='49' r='5.24'/%3E%3Ccircle cx='8' cy='63' r='6.48'/%3E%3Ccircle cx='0' cy='77' r='7.74'/%3E%3Ccircle cx='16' cy='77' r='7.74'/%3E%3Ccircle cx='8' cy='91' r='9.02'/%3E%3Ccircle cx='0' cy='105' r='10.32'/%3E%3Ccircle cx='16' cy='105' r='10.32'/%3E%3C/svg%3E");
   --out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -60,6 +170,8 @@
 }
 
 html {
+  /* Everything is set in rem, so a very wide screen gets larger type. */
+  font-size: clamp(100%, 0.4vw + 0.64rem, 131%);
   background: var(--bg);
   color: var(--fg);
   scroll-padding-top: var(--nav);
@@ -119,6 +231,11 @@ a {
   color: inherit;
 }
 
+/* The page under an open dialog holds still. It keeps its scrollbar, so nothing moves sideways. */
+dialog {
+  overscroll-behavior: contain;
+}
+
 button {
   font: inherit;
   color: inherit;
@@ -126,7 +243,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--ring, var(--accent));
+  outline: 2px solid var(--fg);
   outline-offset: 4px;
 }
 
@@ -138,11 +255,6 @@ button {
 ::selection {
   background: var(--accent);
   color: var(--on-accent);
-}
-
-main {
-  position: relative;
-  z-index: 1;
 }
 
 [data-shape]:not([data-shape='none']) {
@@ -179,6 +291,13 @@ main {
 
 /* A rule made of dots, like everything else here. */
 .dotted {
+  overflow: hidden;
+}
+
+.dotted::before {
+  content: '';
+  display: block;
+  height: 100%;
   background: radial-gradient(circle at 1.25px 1.25px, var(--fg) 1.1px, transparent 1.45px) 0 0 / 8px 3px repeat-x;
 }
 
@@ -220,14 +339,14 @@ main {
   height: 0.5em;
   margin-top: -0.25em;
   border-radius: 50%;
-  background: var(--fg);
+  background: var(--fill);
   transform: scale(0);
   transition: transform 0.6s var(--out);
 }
 
 @media (hover: hover) {
   .button:hover {
-    color: var(--bg);
+    color: var(--on-fill);
   }
 
   .button:hover::after {

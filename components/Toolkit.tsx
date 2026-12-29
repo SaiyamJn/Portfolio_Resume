@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { type CSSProperties, useState } from 'react';
 import { projects, toolkit } from '@/content/site';
 import { Form } from './Form';
 import s from './sections.module.css';
+import { Words } from './Words';
 
 export function Toolkit() {
   const [slug, setSlug] = useState<string>();
@@ -16,23 +17,26 @@ export function Toolkit() {
   const count = toolkit.flatMap((g) => g.skills).filter(used).length;
 
   return (
-    <section id="toolkit" className={`wrap ${s.split} ${s.flip}`} data-ground="paper">
+    <section id="toolkit" className={`wrap ${s.split} ${s.flip}`} data-ground="plum">
       <div className={s.side}>
-        <Form shape="sphere" band={lit.length ? lit.join() : undefined} alt="A globe of dots cut into six bands, one for each group of tools." className={s.sideForm} />
+        <Form shape="sphere" band={lit.length ? lit.join() : undefined} alt="A globe of dots cut into six bands, each in its own colour, one for each group of tools." className={s.sideForm} />
       </div>
       <div>
-        <h2 className={s.title}>Toolkit</h2>
-        <div className={s.filter} role="group" aria-label="Show the tools used in one project">
-          <button aria-pressed={!project} onClick={() => setSlug(undefined)}>Everything</button>
-          {projects.map((p) => (
-            <button key={p.slug} aria-pressed={p.slug === slug} onClick={() => setSlug(p.slug)}>{p.name}</button>
-          ))}
+        <h2 className={s.title} data-reveal="words"><Words>Toolkit</Words></h2>
+        <div data-reveal="">
+          <div className={s.filter} role="group" aria-label="Show the tools used in one project">
+            <button aria-pressed={!project} onClick={() => setSlug(undefined)}>Everything</button>
+            {projects.map((p) => (
+              <button key={p.slug} data-sheet={p.ground} aria-pressed={p.slug === slug} onClick={() => setSlug(p.slug)}>{p.name}</button>
+            ))}
+          </div>
+          <p className={s.count} aria-live="polite">
+            {project ? `${count} of these run in ${project.name}.` : 'Pick a project to see what it runs on.'}
+          </p>
         </div>
-        <p className={s.count} aria-live="polite">
-          {project ? `${count} of these run in ${project.name}.` : 'Pick a project to see what it runs on.'}
-        </p>
+        {/* The colours of the groups are those of the globe's bands. */}
         {groups.map((g) => (
-          <div key={g.group} className={s.group} onPointerEnter={() => setGroup(g.i)} onPointerLeave={() => setGroup(undefined)}>
+          <div key={g.group} className={s.group} data-reveal="" style={{ '--ink': `var(--ink-${g.i})` } as CSSProperties} onPointerEnter={() => setGroup(g.i)} onPointerLeave={() => setGroup(undefined)}>
             <div className={`dotted ${s.rule}`} />
             <h3 className={s.small}>{g.group}</h3>
             <ul className={s.skills}>

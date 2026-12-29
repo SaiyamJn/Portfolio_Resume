@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { person } from '@/content/site';
+import { Mark } from './Mark';
 import styles from './nav.module.css';
 
 const sections = [
@@ -11,6 +12,7 @@ const sections = [
   ['about', 'About'],
   ['experience', 'Experience'],
   ['toolkit', 'Toolkit'],
+  ['recognition', 'Awards'],
   ['contact', 'Contact'],
 ];
 
@@ -58,13 +60,13 @@ export function Nav() {
 
   return (
     <header className={styles.bar} data-hidden={hidden || undefined}>
-      <Link href="/" className={styles.name}>{person.name}</Link>
+      <Link href="/" className={styles.home} aria-label={`${person.name}, home`}><Mark /><span>{person.name}</span></Link>
       <nav aria-label="Main">
         <ul className={styles.links}>{links()}</ul>
       </nav>
       <a className={styles.resume} href={resume} target="_blank" rel="noopener">Résumé</a>
       <button className={styles.open} onClick={() => menu.current?.showModal()} aria-haspopup="dialog">Menu</button>
-      <dialog ref={menu} className={styles.menu} aria-label="Menu" data-lenis-prevent>
+      <dialog ref={menu} className={styles.menu} data-ground="indigo" aria-label="Menu" data-lenis-prevent>
         <button className={styles.close} onClick={() => menu.current?.close()}>Close</button>
         <ul>
           {links(() => menu.current?.close())}
