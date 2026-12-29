@@ -1,0 +1,742 @@
+/* Phones first. Wide layouts start at 900px. */
+
+.form {
+  width: 100%;
+  height: 100%;
+}
+
+.note {
+  margin-top: 1rem;
+  max-width: 34ch;
+  color: var(--soft);
+  font-size: var(--step--1);
+  line-height: 1.45;
+  transition: opacity 0.6s;
+}
+
+/* A note about a drawing waits for the drawing. */
+body:not(:has(canvas[data-live])) .note {
+  opacity: 0;
+}
+
+.rule {
+  height: 3px;
+  opacity: 0.5;
+}
+
+.title {
+  margin-left: -0.05em;
+}
+
+.small {
+  color: var(--soft);
+  font-size: var(--step-0);
+  font-stretch: 100%;
+  font-weight: 550;
+  letter-spacing: 0;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  display: grid;
+  grid-template-rows: auto minmax(17rem, 1fr) auto;
+  gap: 1.25rem;
+  min-height: 100svh;
+  padding-top: calc(var(--nav) + 0.75rem);
+  padding-bottom: 1.75rem;
+}
+
+.name {
+  font-size: 17.6vw;
+  font-stretch: 112%;
+  font-weight: 650;
+  letter-spacing: -0.055em;
+  line-height: 0.9;
+  margin-left: -0.05em;
+  white-space: nowrap;
+}
+
+.name span {
+  display: block;
+  animation: rise 1.1s var(--out) both;
+}
+
+.name span + span {
+  animation-delay: 0.09s;
+}
+
+.heroForm {
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.heroForm .form {
+  flex: 1;
+  min-height: 0;
+}
+
+.heroForm .note {
+  margin: 0.5rem 0 0 auto;
+}
+
+.intro {
+  grid-row: 3;
+  animation: rise 1.1s 0.2s var(--out) both;
+}
+
+.lead {
+  max-width: 24ch;
+  font-size: var(--step-2);
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.lead span {
+  display: block;
+  white-space: nowrap;
+}
+
+.now {
+  max-width: 44ch;
+  margin: 1rem 0 1.75rem;
+  color: var(--soft);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+}
+
+/* ---------- Work ---------- */
+.work {
+  padding-block: var(--section) calc(var(--section) * 0.5);
+}
+
+.project {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2rem;
+  padding-block: clamp(3.5rem, 9vw, 6rem);
+  scroll-margin-top: 0;
+}
+
+.projectForm .form {
+  height: min(88vw, 56svh);
+}
+
+.projectName {
+  font-size: var(--step-5);
+  margin-left: -0.05em;
+}
+
+.projectName a {
+  text-decoration: none;
+}
+
+.line {
+  margin-top: 1.1rem;
+  font-size: var(--step-2);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.points {
+  display: grid;
+  gap: 0.7rem;
+  margin-block: 1.6rem;
+  max-width: 54ch;
+}
+
+.points li {
+  position: relative;
+  padding-left: 1.35rem;
+}
+
+.points li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.58em;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.meta {
+  max-width: 54ch;
+  margin-bottom: 1.9rem;
+  color: var(--soft);
+  font-size: var(--step--1);
+}
+
+.meta strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+/* ---------- About ---------- */
+.about {
+  display: grid;
+  gap: 2.5rem;
+  padding-block: var(--section);
+}
+
+.portrait .form {
+  height: 108vw;
+  max-height: 72svh;
+}
+
+.statement {
+  margin-bottom: 4rem;
+  font-size: var(--step-3);
+  font-weight: 550;
+  letter-spacing: -0.028em;
+  line-height: 1.14;
+}
+
+.school {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1.1rem 1.5rem;
+  align-items: end;
+  padding-top: 1.1rem;
+}
+
+.school .rule,
+.course .rule,
+.role .rule,
+.group .rule {
+  grid-column: 1 / -1;
+}
+
+.school strong {
+  font-weight: 600;
+}
+
+.school p {
+  color: var(--soft);
+}
+
+.school .result {
+  color: var(--fg);
+  font-size: var(--step-3);
+  font-stretch: 116%;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.result small {
+  font-size: var(--step--1);
+  font-stretch: 100%;
+  font-weight: 550;
+  letter-spacing: 0;
+}
+
+.aside {
+  margin-top: 2.5rem;
+  color: var(--soft);
+}
+
+/* ---------- Experience, toolkit, recognition ---------- */
+.split {
+  display: grid;
+  gap: 2.5rem;
+  padding-block: var(--section);
+}
+
+.split > * {
+  min-width: 0;
+}
+
+.title + .sideForm {
+  margin-top: 1.75rem;
+}
+
+.sideForm .form {
+  height: 78vw;
+  max-height: 60svh;
+}
+
+.sideForm .note {
+  margin-top: 1.75rem;
+}
+
+.role {
+  display: grid;
+  gap: 0.6rem 2rem;
+  padding-bottom: 2.5rem;
+}
+
+.role .rule {
+  margin-bottom: 0.9rem;
+}
+
+.dates {
+  color: var(--soft);
+  font-size: var(--step--1);
+  line-height: 1.6;
+}
+
+.roleTitle {
+  font-size: var(--step-3);
+}
+
+.roleName {
+  margin-top: 0.6rem;
+  font-size: var(--step-1);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.role .points {
+  margin-block: 1.1rem 0;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  margin-top: 0.7rem;
+  font-weight: 600;
+}
+
+.status::before {
+  content: '';
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.course {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 0.35rem 1.5rem;
+  min-height: 3.75rem;
+  padding-top: 0.35rem;
+}
+
+.course > :last-child {
+  grid-column: 3;
+  color: var(--soft);
+}
+
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 2.25rem;
+}
+
+.filter button {
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 1.5px solid color-mix(in srgb, var(--fg) 22%, transparent);
+  border-radius: 99px;
+  background: none;
+  font-size: var(--step--1);
+  font-weight: 600;
+  transition: background 0.25s, color 0.25s, border-color 0.25s;
+}
+
+.filter button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+@media (hover: hover) {
+  .filter button:not([aria-pressed='true']):hover {
+    border-color: var(--fg);
+  }
+}
+
+.count {
+  margin: 1rem 0 2.25rem;
+  color: var(--soft);
+}
+
+.group {
+  display: grid;
+  gap: 0.35rem 2rem;
+  padding-bottom: 1.6rem;
+}
+
+.group .rule {
+  margin-bottom: 1rem;
+}
+
+.group .small {
+  padding-top: 0.35em;
+}
+
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1.1rem;
+  font-size: var(--step-2);
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+
+.skills li {
+  transition: opacity 0.35s;
+}
+
+.skills li[data-off] {
+  opacity: 0.16;
+}
+
+/* ---------- Design ---------- */
+.design {
+  padding-block: calc(var(--section) * 0.6) var(--section);
+  overflow-x: clip;
+}
+
+.designHead {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.designText {
+  max-width: 40ch;
+  margin-bottom: 0.5rem;
+  font-size: var(--step-1);
+  line-height: 1.4;
+}
+
+.strip {
+  margin-top: 3rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+
+.track {
+  display: flex;
+  gap: var(--gap);
+  width: max-content;
+  padding-inline: var(--gutter);
+}
+
+.track li {
+  scroll-snap-align: start;
+}
+
+.track img {
+  width: auto;
+  height: clamp(20rem, 62svh, 38rem);
+  border-radius: 6px;
+}
+
+.track figcaption {
+  margin-top: 0.9rem;
+  color: var(--soft);
+  font-size: var(--step--1);
+}
+
+.track strong {
+  display: block;
+  color: var(--fg);
+  font-size: var(--step-0);
+  font-weight: 600;
+}
+
+/* ---------- Contact ---------- */
+.contact {
+  display: grid;
+  grid-template-rows: auto minmax(16rem, 1fr) auto auto;
+  gap: 2rem;
+  min-height: 100svh;
+  padding-top: var(--section);
+  padding-bottom: 1.75rem;
+}
+
+.contact .lead {
+  margin-top: 1.4rem;
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  margin-top: 1.25rem;
+}
+
+.contactForm .form {
+  min-height: 16rem;
+}
+
+.email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+}
+
+.email a {
+  font-size: clamp(1.7rem, 7.35vw, 7.5rem);
+  font-stretch: 106%;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  padding-top: 1.25rem;
+  color: var(--soft);
+  font-size: var(--step--1);
+}
+
+/* ---------- Wide ---------- */
+@media (min-width: 900px) {
+  .hero {
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: var(--gap);
+    height: 100svh;
+    min-height: 40rem;
+    max-height: 100rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .name {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    font-size: calc((100vw - 2 * var(--gutter)) / 7.8);
+    line-height: 0.95;
+  }
+
+  .name span {
+    display: inline-block;
+  }
+
+  .intro {
+    grid-row: 1;
+    grid-column: 1 / 6;
+    align-self: end;
+    padding-bottom: 1.5rem;
+  }
+
+  .heroForm {
+    grid-row: 1;
+    grid-column: 6 / -1;
+    position: relative;
+  }
+
+  .heroForm .note {
+    position: absolute;
+    right: 0;
+    bottom: 1.5rem;
+    margin: 0;
+  }
+
+  .project {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: var(--gap);
+    align-items: center;
+    min-height: 100svh;
+    padding-block: 4rem;
+  }
+
+  .copy {
+    grid-column: 1 / 7;
+  }
+
+  .projectForm {
+    grid-column: 7 / -1;
+    grid-row: 1;
+  }
+
+  .projectForm .form {
+    height: min(43vw, 74svh);
+  }
+
+  .projectForm .note {
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .about {
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: var(--gap);
+    align-items: start;
+  }
+
+  .portrait {
+    grid-column: 1 / 6;
+    position: sticky;
+    top: 12svh;
+  }
+
+  .portrait .form {
+    height: 76svh;
+    max-height: 44vw;
+  }
+
+  .aboutCopy {
+    grid-column: 6 / -1;
+    padding-top: 6svh;
+  }
+
+  .split {
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: var(--gap);
+    align-items: start;
+  }
+
+  .split > * {
+    grid-column: 6 / -1;
+  }
+
+  .split > .side {
+    grid-column: 1 / 6;
+    position: sticky;
+    top: 14svh;
+  }
+
+  .flip > * {
+    grid-column: 1 / 8;
+    grid-row: 1;
+  }
+
+  .flip > .side {
+    grid-column: 8 / -1;
+  }
+
+  /* The longest of these headings has to fit five columns. */
+  .side .title {
+    font-size: min(var(--step-5), 6.5vw);
+  }
+
+  .side .sideForm {
+    margin-top: 2rem;
+  }
+
+  .sideForm .form {
+    height: min(34vw, 52svh);
+  }
+
+  .flip .sideForm .form {
+    height: min(36vw, 66svh);
+  }
+
+  .short.sideForm .form {
+    height: min(30vw, 40svh);
+  }
+
+  .role {
+    grid-template-columns: 10.5rem 1fr;
+  }
+
+  .group {
+    grid-template-columns: 8rem 1fr;
+  }
+
+  .designHead {
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: var(--gap);
+    align-items: end;
+  }
+
+  .designHead > :first-child {
+    grid-column: 1 / 8;
+  }
+
+  .designHead > :last-child {
+    grid-column: 8 / -1;
+  }
+
+  .contact {
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    column-gap: var(--gap);
+    min-height: max(100svh, 44rem);
+    padding-top: calc(var(--nav) + 3rem);
+  }
+
+  .contactCopy {
+    grid-column: 1 / 7;
+  }
+
+  .contactForm {
+    grid-column: 7 / -1;
+  }
+
+  .contactForm .form {
+    min-height: 26rem;
+  }
+
+  .email,
+  .footer {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Tied to the scroll, where the browser can do it by itself ---------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .statement {
+      view-timeline: --statement block;
+    }
+
+    .statement span {
+      animation: read linear both;
+      animation-timeline: --statement;
+      animation-range: cover calc(16% + var(--at) * 34%) cover calc(24% + var(--at) * 34%);
+    }
+
+    .title,
+    .projectName {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+
+    @media (min-width: 900px) and (hover: hover) {
+      .strip {
+        overflow: visible;
+        view-timeline: --strip block;
+      }
+
+      .track {
+        animation: pass linear both;
+        animation-timeline: --strip;
+        animation-range: cover 12% cover 88%;
+      }
+    }
+  }
+}
+
+@keyframes read {
+  from {
+    opacity: 0.16;
+  }
+}
+
+@keyframes pass {
+  to {
+    transform: translateX(calc(100vw - 100%));
+  }
+}

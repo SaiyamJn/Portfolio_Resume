@@ -1,0 +1,280 @@
+/* ---------- Colour ----------
+   Three grounds and one accent. Sections name their ground with data-ground,
+   and the whole page fades to it. */
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #f3f3f0; }
+@property --fg { syntax: '<color>'; inherits: true; initial-value: #0b0c12; }
+@property --soft { syntax: '<color>'; inherits: true; initial-value: #595b66; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #1f3dff; }
+
+:root {
+  --bg: #f3f3f0;
+  --fg: #0b0c12;
+  --soft: #595b66;
+  --accent: #1f3dff;
+  --on-accent: #fff;
+  transition: --bg 0.7s ease, --fg 0.7s ease, --soft 0.7s ease, --accent 0.7s ease;
+}
+
+/* The :has() rule paints an ink page correctly before any script runs. */
+:root[data-ground='ink'],
+:root:not([data-ground]):has(main > [data-ground='ink']:first-child) {
+  --bg: #0b0c12;
+  --fg: #f3f3f0;
+  --soft: #a0a2ae;
+  --accent: #6a80ff;
+  --on-accent: #0b0c12;
+}
+
+:root[data-ground='accent'] {
+  --bg: #1f3dff;
+  --fg: #fff;
+  --soft: #dde2ff;
+  --accent: #0b0c12;
+  --on-accent: #fff;
+  --ring: #fff;
+}
+
+/* ---------- Type scale and space ----------
+   One family. Ratio grows from about 1.2 on a phone to 1.5 on a wide screen. */
+:root {
+  --step--1: clamp(0.8125rem, 0.79rem + 0.1vw, 0.9rem);
+  --step-0: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
+  --step-1: clamp(1.1875rem, 1.1rem + 0.4vw, 1.4375rem);
+  --step-2: clamp(1.4375rem, 1.25rem + 0.85vw, 2.0625rem);
+  --step-3: clamp(1.75rem, 1.35rem + 1.75vw, 3rem);
+  --step-4: clamp(2.125rem, 1.45rem + 2.9vw, 4.25rem);
+  --step-5: clamp(2.625rem, 1.3rem + 5.2vw, 6.25rem);
+
+  --gutter: clamp(1.25rem, 4vw, 4.5rem);
+  --gap: clamp(1rem, 2vw, 2rem);
+  --section: clamp(6rem, 13vw, 12rem);
+  --nav: 4.75rem;
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color: var(--fg);
+  scroll-padding-top: var(--nav);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: var(--step-0);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-stretch: 116%;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: var(--step-5);
+}
+
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring, var(--accent));
+  outline-offset: 4px;
+}
+
+/* Carries no weight, so buttons keep their own shape. */
+:where(:focus-visible) {
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+main {
+  position: relative;
+  z-index: 1;
+}
+
+[data-shape]:not([data-shape='none']) {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+[data-turning] * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
+/* ---------- Shared pieces ---------- */
+.wrap {
+  padding-inline: var(--gutter);
+}
+
+.skip {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 30;
+  padding: 0.75rem 1.25rem;
+  background: var(--fg);
+  color: var(--bg);
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+/* A rule made of dots, like everything else here. */
+.dotted {
+  background: radial-gradient(circle at 1.25px 1.25px, var(--fg) 1.1px, transparent 1.45px) 0 0 / 8px 3px repeat-x;
+}
+
+/* The dot in the button grows until it fills it. */
+.button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8em;
+  min-height: 3.25rem;
+  padding: 0 1.6rem 0 1.4rem;
+  border: 0;
+  border-radius: 99px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--step-0);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.35s var(--out);
+}
+
+.button::before {
+  content: '';
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.button::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 1.65rem;
+  top: 50%;
+  width: 0.5em;
+  height: 0.5em;
+  margin-top: -0.25em;
+  border-radius: 50%;
+  background: var(--fg);
+  transform: scale(0);
+  transition: transform 0.6s var(--out);
+}
+
+@media (hover: hover) {
+  .button:hover {
+    color: var(--bg);
+  }
+
+  .button:hover::after {
+    transform: scale(75);
+  }
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.3em;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  transition: text-decoration-color 0.2s;
+}
+
+@media (hover: hover) {
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

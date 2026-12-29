@@ -1,0 +1,165 @@
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  height: var(--nav);
+  padding-inline: var(--gutter);
+  background: linear-gradient(var(--bg) 55%, transparent);
+  transition: transform 0.5s var(--out);
+}
+
+.bar[data-hidden]:not(:focus-within) {
+  transform: translateY(-101%);
+}
+
+.bar a {
+  text-decoration: none;
+}
+
+.name {
+  margin-right: auto;
+  font-stretch: 112%;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.links {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.links a {
+  position: relative;
+  display: block;
+  padding: 0.7rem 0.9rem;
+  color: var(--soft);
+  font-size: var(--step--1);
+  font-weight: 550;
+  transition: color 0.2s;
+}
+
+.links a[aria-current] {
+  color: var(--fg);
+}
+
+/* The dot marks where you are. */
+.links a::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0.25rem;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: scale(0);
+  transition: transform 0.4s var(--out);
+}
+
+.links a[aria-current]::before {
+  transform: scale(1);
+}
+
+.resume {
+  padding: 0.6rem 1.15rem;
+  border-radius: 99px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: var(--step--1);
+  font-weight: 600;
+  transition: background 0.2s, color 0.2s;
+}
+
+@media (hover: hover) {
+  .links a:hover {
+    color: var(--fg);
+  }
+
+  .resume:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}
+
+.open {
+  display: none;
+}
+
+.menu:not([open]) {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .links,
+  .resume {
+    display: none;
+  }
+
+  .open,
+  .close {
+    display: block;
+    min-height: 2.75rem;
+    padding: 0 1.15rem;
+    border: 0;
+    border-radius: 99px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .menu {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0 var(--gutter);
+    border: 0;
+    background: #1f3dff;
+    color: #fff;
+    --ring: #fff;
+    animation: open 0.5s var(--out);
+  }
+
+  .close {
+    position: absolute;
+    top: 1rem;
+    right: var(--gutter);
+    background: #fff;
+    color: #1f3dff;
+  }
+
+  .menu ul {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 100%;
+    padding-bottom: 2.5rem;
+  }
+
+  .menu li a {
+    display: block;
+    padding: 0.35rem 0;
+    font-size: clamp(2.25rem, 11vw, 3.5rem);
+    font-stretch: 116%;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+}
+
+@keyframes open {
+  from {
+    clip-path: circle(0 at calc(100% - 4rem) 2.4rem);
+  }
+  to {
+    clip-path: circle(150% at calc(100% - 4rem) 2.4rem);
+  }
+}
