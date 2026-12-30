@@ -1,7 +1,7 @@
 /* A bar of its own colours, always the reverse of the sheet under it, so it reads on every one of them. */
 .bar {
   position: fixed;
-  top: 0.9rem;
+  top: calc(var(--seam) + 0.65rem);
   left: 50%;
   z-index: 10;
   display: flex;
@@ -13,10 +13,6 @@
   color: var(--bg);
   translate: -50% 0;
   transition: translate 0.6s var(--out), --bg 0.2s ease, --fg 0.2s ease;
-}
-
-.bar[data-hidden]:not(:focus-within) {
-  translate: -50% calc(-100% - 1.5rem);
 }
 
 .bar a {
@@ -105,10 +101,15 @@
   display: none;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1000px) {
+  /* Panels are longer than the window here, so the bar makes room going down. */
+  .bar[data-hidden]:not(:has(:focus-visible)) {
+    translate: -50% calc(-100% - 2rem);
+  }
+
   .bar {
     justify-content: space-between;
-    width: calc(100% - 2 * var(--gutter) + 0.7rem);
+    width: calc(100% - 2 * var(--seam) - 1.3rem);
   }
 
   .home {

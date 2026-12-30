@@ -98,12 +98,14 @@ export function start(canvas: HTMLCanvasElement, still: boolean) {
   const pointer = { x: 0, y: 0, lastX: 0, lastY: 0, next: 0 };
   const spin = { x: 0, y: 0, vx: 0, vy: 0, held: false, moved: 0 };
   const onMove = (e: PointerEvent) => {
+    // Not movementX: older phones do not have it.
+    const [dx, dy] = [e.clientX - pointer.x, e.clientY - pointer.y];
     pointer.x = e.clientX;
     pointer.y = e.clientY;
     if (spin.held) {
-      spin.moved += Math.abs(e.movementX) + Math.abs(e.movementY);
-      spin.vy = e.movementX * 0.007;
-      spin.vx = e.movementY * 0.004;
+      spin.moved += Math.abs(dx) + Math.abs(dy);
+      spin.vy = dx * 0.007;
+      spin.vx = dy * 0.004;
       spin.y += spin.vy;
       spin.x = clamp(spin.x + spin.vx, -0.9, 0.9);
     }
@@ -116,6 +118,8 @@ export function start(canvas: HTMLCanvasElement, still: boolean) {
     if (e.button === 0 && (e.target as Element).closest?.('[data-shape]:not([data-shape="none"])')) {
       spin.held = true;
       spin.moved = 0;
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
       document.documentElement.dataset.turning = '';
     }
   };
@@ -140,7 +144,7 @@ export function start(canvas: HTMLCanvasElement, still: boolean) {
   /** Seconds since a shape was last clicked. */
   let burst = 9;
 
-  /** Call after the page changes. The dots travel from where they are to the new page's first shape. */
+  /** Call when the page or a shape on it changes. The dots travel from where they are to the shape now in view. */
   const refresh = () => {
     anchors = [...document.querySelectorAll<HTMLElement>('[data-shape]')];
     sheets.clear();
@@ -259,7 +263,11 @@ export function start(canvas: HTMLCanvasElement, still: boolean) {
     const light = uniforms.uLight.value;
     light.set(settle(light.x, px * 0.9 - 0.25, 4, dt), settle(light.y, py * 0.7 + 0.35, 4, dt), 0.72).normalize();
 
-    if (!spin.held) {
+    if (spin.held) {
+      // Held still, it stays where it is let go.
+      spin.vy = settle(spin.vy, 0, 9, dt);
+      spin.vx = settle(spin.vx, 0, 9, dt);
+    } else {
       spin.y += spin.vy;
       spin.x += spin.vx;
       spin.vy = settle(spin.vy, 0, 2.6, dt);

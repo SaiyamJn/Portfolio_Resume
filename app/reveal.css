@@ -36,7 +36,7 @@
   }
 
   /* The dotted rule over a row runs in from the left. */
-  [data-reveal=''][data-state='in'] > .dotted::before {
+  [data-reveal=''][data-state='in'] .dotted::before {
     animation: run 0.9s var(--out) calc(var(--i, 0) * 70ms) backwards;
   }
 

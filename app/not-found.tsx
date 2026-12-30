@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Form } from '@/components/Form';
-import { setting } from '@/components/sections';
 import s from '@/components/sections.module.css';
+import { setting } from '@/components/setting';
 import { Words } from '@/components/Words';
 import c from './work/[slug]/case.module.css';
 
@@ -13,7 +13,7 @@ export default function NotFound() {
   return (
     <main id="content">
       <script dangerouslySetInnerHTML={{ __html: script }} />
-      <section className={`wrap ${s.project}`} data-ground="coral">
+      <section className={s.sheet} data-ground="plum">
         <h1 className={s.projectName} style={setting('Page not found')} data-reveal="words" data-state="in"><Words>Page not found</Words></h1>
         <div className={s.copy}>
           <p className={s.line}>The address is wrong, or the page is gone.</p>

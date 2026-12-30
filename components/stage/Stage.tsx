@@ -32,5 +32,12 @@ export function Stage() {
 
   useEffect(() => engine.current?.refresh(), [path]);
 
+  // A section may swap its shape on the spot, like Work does.
+  useEffect(() => {
+    const swap = new MutationObserver(() => engine.current?.refresh());
+    swap.observe(document.body, { subtree: true, attributeFilter: ['data-shape'] });
+    return () => swap.disconnect();
+  }, []);
+
   return <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />;
 }

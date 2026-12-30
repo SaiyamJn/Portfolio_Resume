@@ -3,8 +3,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { Form } from '@/components/Form';
-import { picture, setting } from '@/components/sections';
+import { picture } from '@/components/sections';
 import s from '@/components/sections.module.css';
+import { setting } from '@/components/setting';
 import { Words } from '@/components/Words';
 import { projects, social } from '@/content/site';
 import c from './case.module.css';
@@ -47,7 +48,7 @@ export default async function Case({ params }: Props) {
       {row.map(({ src, alt, caption, image }) => (
         <li key={src} style={{ flexGrow: image.width / image.height }}>
           <figure>
-            <div className={c.print} data-reveal="print"><Image src={image} alt={alt} placeholder="blur" sizes="(min-width: 900px) 90vw, 100vw" /></div>
+            <div className={c.print} data-reveal="print"><Image src={image} alt={alt} placeholder="blur" /></div>
             <figcaption>{caption}</figcaption>
           </figure>
         </li>
@@ -58,8 +59,7 @@ export default async function Case({ params }: Props) {
 
   return (
     <main id="content">
-      {/* The same sheet as on the home page, so a project opens where it stood. */}
-      <section className={`wrap ${s.project}`} data-ground={p.ground}>
+      <section className={s.sheet} data-ground="plum">
         <h1 className={s.projectName} style={setting(p.name)} data-reveal="words" data-state="in"><Words>{p.name}</Words></h1>
         <div className={`${s.copy} ${c.head}`}>
           <p className={s.line}>{p.line}</p>
@@ -78,7 +78,7 @@ export default async function Case({ params }: Props) {
         <Form shape={p.shape} alt={p.shapeAlt} note={p.shapeNote} className={s.projectForm} />
       </section>
 
-      <section className={`wrap ${c.body}`} data-ground="blush" data-tint={p.ground}>
+      <section className={c.body} data-ground="blush">
         <p className={c.summary} data-reveal="">{p.summary}</p>
         <div className={c.split}>
           <div data-reveal="">
@@ -137,7 +137,7 @@ export default async function Case({ params }: Props) {
         {(p.shotsNote || p.credits) && <p className={c.method}>{[p.credits, p.shotsNote].filter(Boolean).join(' ')}</p>}
       </section>
 
-      <section className={`wrap ${s.project}`} data-ground={next.ground}>
+      <section className={s.sheet} data-ground="plum">
         <h2 className={s.projectName} style={setting(next.name)} data-reveal="words">
           <Link href={`/work/${next.slug}`}><span className="visually-hidden">Next project: </span><Words>{next.name}</Words></Link>
         </h2>

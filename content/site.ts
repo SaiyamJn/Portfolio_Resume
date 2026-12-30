@@ -1,4 +1,4 @@
-// Everything the site says lives in this file. Edit here; the pages follow.
+// Projects, jobs, papers, certificates and posters live here. The sentences around them are in components/sections.tsx.
 
 export const person = {
   name: 'Saiyam N Bothra',
@@ -22,11 +22,8 @@ export const social = {
 
 export type ShapeName =
   | 'sheet' | 'loop' | 'films' | 'candles' | 'hollow' | 'wallet' | 'invoice'
-  | 'portrait' | 'layers' | 'sphere' | 'paper' | 'at'
+  | 'portrait' | 'layers' | 'sphere' | 'paper' | 'seal' | 'at'
   | 'none';
-
-/** A sheet of colour: background, text and the six inks its dots may use. Defined in app/globals.css. */
-export type Ground = 'blush' | 'plum' | 'green' | 'amber' | 'indigo' | 'vermilion' | 'coral';
 
 export type Shot = { src: string; alt: string; caption: string; phone?: boolean };
 
@@ -37,7 +34,6 @@ export type Project = {
   summary: string;
   year: string;
   role: string;
-  ground: Ground;
   shape: ShapeName;
   shapeAlt: string;
   shapeNote?: string;
@@ -65,10 +61,9 @@ export const projects: Project[] = [
       'Upload a CSV, train a model on it, and query it from your own app through an API. Films, laptops, flats, freight carriers: any table works.',
     year: '2025–2026',
     role: 'Team of four',
-    ground: 'plum',
     shape: 'films',
-    shapeAlt: 'A landscape of dots with hills where similar films crowd together, coloured by height. One group of hills is mint green.',
-    shapeNote: 'Real output: AiRec’s map of 9,737 films. Hills are crowds of similar ones, and the green hills are animation.',
+    shapeAlt: 'A landscape of dots with hills where similar films crowd together, coloured by height. One group of hills is white.',
+    shapeNote: 'Real output: AiRec’s map of 9,737 films. Hills are crowds of similar ones, and the white hills are animation.',
     points: [
       'Four model types, and every result comes with the reasons behind its score.',
       'Plain-language questions, read against the table’s own columns and values.',
@@ -111,7 +106,6 @@ export const projects: Project[] = [
       'Live prices for Indian stocks, news sentiment and technical indicators, pulled together by LangGraph workflows into one readable analysis.',
     year: '2025',
     role: 'Team lead, three people',
-    ground: 'green',
     shape: 'candles',
     shapeAlt: 'A candlestick chart built from dots, with a moving-average line running through it.',
     points: [
@@ -148,7 +142,6 @@ export const projects: Project[] = [
       'Notebooks, quick notes, tasks and a calendar for web and phone. A page open on two computers stays in step as you type, and locked sections are encrypted, not just hidden.',
     year: '2026',
     role: 'Solo project',
-    ground: 'amber',
     shape: 'hollow',
     shapeAlt: 'The Hollow logo in three dimensions: a square frame with a smaller cube floating in its centre.',
     points: [
@@ -184,7 +177,6 @@ export const projects: Project[] = [
       'An offline-first money tracker with multiple accounts, spending reports, and Divido, a built-in way to split group expenses. No cloud, no ads, no tracking.',
     year: '2025–2026',
     role: 'Solo project',
-    ground: 'indigo',
     shape: 'wallet',
     shapeAlt: 'The Wally logo in three dimensions: a wallet with two cards showing.',
     points: [
@@ -220,9 +212,8 @@ export const projects: Project[] = [
       'Billing for Indian businesses: customers, GST-compliant PDFs, email delivery and recurring invoices, all from one dashboard.',
     year: '2026',
     role: 'Solo project',
-    ground: 'vermilion',
     shape: 'invoice',
-    shapeAlt: 'A stack of three invoices, with the total on the front one marked in indigo.',
+    shapeAlt: 'A stack of three invoices, with the total on the front one marked in colour.',
     points: [
       'Works out CGST and SGST, or IGST, from the customer’s state.',
       'A background worker sends recurring invoices on their scheduled date and time.',
@@ -339,13 +330,14 @@ export const recognition: { title: string; what: string; status: string; year: s
   },
 ];
 
+/** A certificate or a poster. */
+export type Piece = { file: string; title: string; from: string; date?: string };
+
 /**
  * The wall of certificates, row by row as on a wide screen. Each `file` is a pair in content/images/certificates:
  * file.webp for the wall and file-large.webp for reading.
  */
-export type Certificate = { file: string; title: string; from: string; date: string };
-
-export const certificates: Certificate[][] = [
+export const certificates: Piece[][] = [
   [
     { file: 'ncdte', title: 'Best paper presentation', from: 'NCDTE, RV Institute of Technology and Management', date: 'May 2024' },
     { file: 'machining-paper', title: 'Publication: surface roughness', from: 'HBRP Publication', date: 'October 2026' },
@@ -369,12 +361,12 @@ export const certificates: Certificate[][] = [
 /** Courses without a certificate to show. */
 export const courses = 'Also completed in 2025: a Web Development Bootcamp, and A–Z Machine Learning in Python and R on Udemy.';
 
-/** `mood` is taken from the poster itself, dark enough for pale text. The page turns that colour as the poster passes. */
-export const posters = [
-  { src: 'athlyst.webp', mood: '#2b2a30', title: 'Athlyst', what: 'Sportswear campaign grid' },
-  { src: 'slumdog.webp', mood: '#1f5a49', title: 'Slumdog Millionaire', what: 'College quiz poster' },
-  { src: 'vogue-vista.webp', mood: '#c21c05', title: 'Vogue Vista', what: 'Fashion show poster' },
-  { src: 'ardent.webp', mood: '#3f5f7d', title: 'Ardent', what: 'Interiors campaign' },
-  { src: 'fifty-frames.webp', mood: '#5a5446', title: '50 Frames of Grey', what: 'Photography contest poster' },
-  { src: 'taal.webp', mood: '#53372d', title: 'Taal', what: 'Classical dance poster' },
+/** Each `file` is a picture in content/images. */
+export const posters: Piece[] = [
+  { file: 'vogue-vista', title: 'Vogue Vista', from: 'Fashion show poster' },
+  { file: 'slumdog', title: 'Slumdog Millionaire', from: 'College quiz poster' },
+  { file: 'taal', title: 'Taal', from: 'Classical dance poster' },
+  { file: 'athlyst', title: 'Athlyst', from: 'Sportswear campaign grid' },
+  { file: 'fifty-frames', title: '50 Frames of Grey', from: 'Photography contest poster' },
+  { file: 'ardent', title: 'Ardent', from: 'Interiors campaign' },
 ];

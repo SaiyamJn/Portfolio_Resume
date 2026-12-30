@@ -1,39 +1,39 @@
-/* ---------- Inks ----------
-   Taken from the portrait in public/pfp.png and the posters in content/images, and made a little stronger. */
+/* ---------- Colour ----------
+   Two neutrals and one accent for the page. The dots run from indigo through coral to amber, like the S on the first panel. */
 :root {
-  --plum: #21121f;
-  --blush: #fbf0eb;
+  --plum: #24132a;
+  --blush: #fdf5f0;
+  --frame: #eeddd6;
   --indigo: #5b3ff0;
+  --violet: #8f7bff;
+  --lilac: #cfc5ff;
+  --coral: #ff9673;
   --vermilion: #ff4320;
   --amber: #ffb21c;
-  --coral: #ff9673;
-  --green: #0b5a48;
-  --mint: #8fe6c4;
-  --violet: #8f7bff;
 }
 
 /* ---------- Grounds ----------
-   Every section names the sheet of colour it is printed on, with data-ground.
+   Every section names the ground of its panel, with data-ground.
    --inks are the six colours its dots may use, in the order components/stage/shapes.ts counts them. */
-@property --bg { syntax: '<color>'; inherits: true; initial-value: #fbf0eb; }
-@property --fg { syntax: '<color>'; inherits: true; initial-value: #21121f; }
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #fdf5f0; }
+@property --fg { syntax: '<color>'; inherits: true; initial-value: #24132a; }
 
 :root,
 [data-ground='blush'] {
   --bg: var(--blush);
   --fg: var(--plum);
-  --soft: #6f5a69;
+  --soft: #6d5968;
   --accent: var(--indigo);
   --on-accent: #fff;
   --fill: var(--plum);
   --on-fill: var(--blush);
-  --inks: var(--plum) var(--indigo) var(--coral) var(--vermilion) var(--amber) var(--green);
+  --inks: var(--plum) var(--indigo) var(--coral) var(--vermilion) var(--amber) var(--violet);
 }
 
 [data-ground='plum'] {
   --bg: var(--plum);
   --fg: var(--blush);
-  --soft: #c9b4c3;
+  --soft: #c9b4c9;
   --accent: var(--amber);
   --on-accent: var(--plum);
   --fill: var(--blush);
@@ -44,29 +44,7 @@
   --ink-2: var(--vermilion);
   --ink-3: var(--coral);
   --ink-4: var(--amber);
-  --ink-5: var(--mint);
-}
-
-[data-ground='green'] {
-  --bg: var(--green);
-  --fg: var(--blush);
-  --soft: #c2ddd2;
-  --accent: var(--amber);
-  --on-accent: var(--plum);
-  --fill: var(--blush);
-  --on-fill: var(--plum);
-  --inks: var(--blush) var(--mint) var(--coral) var(--amber) var(--vermilion) var(--violet);
-}
-
-[data-ground='amber'] {
-  --bg: var(--amber);
-  --fg: var(--plum);
-  --soft: #54331c;
-  --accent: var(--plum);
-  --on-accent: var(--blush);
-  --fill: var(--blush);
-  --on-fill: var(--plum);
-  --inks: var(--plum) var(--vermilion) var(--indigo) var(--violet) var(--green) var(--blush);
+  --ink-5: var(--lilac);
 }
 
 [data-ground='indigo'] {
@@ -77,68 +55,49 @@
   --on-accent: var(--plum);
   --fill: #fff;
   --on-fill: var(--plum);
-  --inks: var(--blush) var(--amber) var(--coral) var(--mint) var(--plum) var(--vermilion);
+  --inks: var(--blush) var(--amber) var(--coral) var(--lilac) var(--plum) var(--vermilion);
 }
 
-[data-ground='vermilion'] {
-  --bg: var(--vermilion);
-  --fg: var(--plum);
-  --soft: var(--plum);
-  --accent: var(--plum);
-  --on-accent: var(--blush);
-  --fill: var(--blush);
-  --on-fill: var(--plum);
-  --inks: var(--plum) var(--blush) var(--amber) var(--indigo) var(--plum) var(--coral);
+/* ---------- Panels ----------
+   Every section is a panel of its own, with the frame showing all round it. The panel lies behind the canvas, and the
+   text in front of it. */
+main {
+  display: grid;
+  gap: var(--seam);
+  padding: var(--seam);
 }
 
-[data-ground='coral'] {
-  --bg: var(--coral);
-  --fg: var(--plum);
-  --soft: #4d2732;
-  --accent: var(--plum);
-  --on-accent: var(--blush);
-  --fill: var(--blush);
-  --on-fill: var(--plum);
-  --inks: var(--plum) var(--blush) var(--vermilion) var(--indigo) var(--green) var(--amber);
-}
-
-/* A project's colours on the pale sheet of its own page: one for marks, one for surfaces. */
-[data-tint='plum'] { --accent: var(--indigo); --tint: var(--violet); }
-[data-tint='green'] { --accent: var(--green); --on-accent: var(--blush); --tint: var(--mint); }
-[data-tint='amber'] { --accent: var(--vermilion); --on-accent: var(--plum); --tint: var(--amber); }
-[data-tint='indigo'] { --accent: var(--indigo); --tint: var(--violet); }
-[data-tint='vermilion'] { --accent: var(--vermilion); --on-accent: var(--plum); --tint: var(--vermilion); }
-
-/* A project's colour on a small thing, such as a button that leads to it. */
-[data-sheet='plum'] { --chip: var(--violet); }
-[data-sheet='green'] { --chip: var(--mint); }
-[data-sheet='amber'] { --chip: var(--amber); }
-[data-sheet='indigo'] { --chip: var(--indigo); --on-chip: #fff; }
-[data-sheet='vermilion'] { --chip: var(--vermilion); }
-
-/* The sheet lies behind the canvas, and the text in front of it. Its upper edge is a halftone: rows of dots that
-   grow until they are one surface, laid over the end of the sheet above. */
-main [data-ground] {
+main > [data-ground] {
   position: relative;
+  min-width: 0;
+  --head: calc(var(--nav) + min(0.75rem, 1svh));
+  --foot: clamp(1rem, 3.5svh, 2.75rem);
+  /* What a panel as high as the window leaves for its content. */
+  --room: calc(100svh - 2 * var(--seam) - var(--head) - var(--foot));
+  padding: var(--head) var(--gutter) var(--foot);
   color: var(--fg);
-  /* A link to a sheet fills the window with it. The padding is for what gets the focus, which the bar must not cover. */
-  scroll-margin-top: calc(-1 * var(--nav));
+  /* A link to a panel shows it whole. The padding of the page is for what gets the focus, which the bar must not cover. */
+  scroll-margin-top: calc(var(--seam) - var(--nav));
 }
 
-main [data-ground]::before {
+main > [data-ground]::before {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: calc(-1 * var(--edge)) 0 0;
+  inset: 0;
+  border-radius: var(--radius);
   background: var(--bg);
-  mask:
-    var(--halftone) 0 0 / 16px var(--edge) repeat-x,
-    linear-gradient(#000 0 0) 0 100% / 100% calc(100% - var(--edge) + 1px) no-repeat;
 }
 
-:where(main [data-ground] > :not([data-ground], dialog)) {
+:where(main > [data-ground] > :not(dialog)) {
   position: relative;
   z-index: 1;
+}
+
+@media (min-width: 900px) {
+  main > [data-ground] {
+    min-height: calc(100svh - 2 * var(--seam));
+  }
 }
 
 /* ---------- Type scale and space ----------
@@ -152,10 +111,11 @@ main [data-ground]::before {
   --step-4: clamp(2.125rem, 1.45rem + 2.9vw, 4.25rem);
   --step-5: clamp(2.625rem, 1.3rem + 5.2vw, 6.25rem);
 
-  --gutter: clamp(1.25rem, 4vw, 4.5rem);
+  --gutter: clamp(1.15rem, 3.6vw, 4.25rem);
   --gap: clamp(1rem, 2vw, 2rem);
-  --section: clamp(5.5rem, 10.5vw, 10rem);
-  --nav: 4.75rem;
+  --seam: clamp(0.5rem, 0.8vw, 0.75rem);
+  --radius: clamp(1.25rem, 2.2vw, 2.25rem);
+  --nav: 4.25rem;
   --edge: 112px;
   /* Seven rows of dots that grow until they are one surface. */
   --halftone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='112'%3E%3Ccircle cx='8' cy='7' r='1.77'/%3E%3Ccircle cx='0' cy='21' r='2.87'/%3E%3Ccircle cx='16' cy='21' r='2.87'/%3E%3Ccircle cx='8' cy='35' r='4.04'/%3E%3Ccircle cx='0' cy='49' r='5.24'/%3E%3Ccircle cx='16' cy='49' r='5.24'/%3E%3Ccircle cx='8' cy='63' r='6.48'/%3E%3Ccircle cx='0' cy='77' r='7.74'/%3E%3Ccircle cx='16' cy='77' r='7.74'/%3E%3Ccircle cx='8' cy='91' r='9.02'/%3E%3Ccircle cx='0' cy='105' r='10.32'/%3E%3Ccircle cx='16' cy='105' r='10.32'/%3E%3C/svg%3E");
@@ -172,7 +132,7 @@ main [data-ground]::before {
 html {
   /* Everything is set in rem, so a very wide screen gets larger type. */
   font-size: clamp(100%, 0.4vw + 0.64rem, 131%);
-  background: var(--bg);
+  background: var(--frame);
   color: var(--fg);
   scroll-padding-top: var(--nav);
   -webkit-text-size-adjust: 100%;
@@ -231,9 +191,10 @@ a {
   color: inherit;
 }
 
-/* The page under an open dialog holds still. It keeps its scrollbar, so nothing moves sideways. */
-dialog {
-  overscroll-behavior: contain;
+/* The page under an open dialog holds still, and keeps the room for its scrollbar, so nothing moves sideways. */
+html:has(dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
 }
 
 button {
@@ -270,10 +231,6 @@ button {
 }
 
 /* ---------- Shared pieces ---------- */
-.wrap {
-  padding-inline: var(--gutter);
-}
-
 .skip {
   position: fixed;
   top: 0.75rem;

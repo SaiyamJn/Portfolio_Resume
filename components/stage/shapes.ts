@@ -373,7 +373,7 @@ const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
     screen(2, 2, step, (x, y) => {
       const z = height(x, y);
       const n = new Vector3(height(x - 0.02, y) - height(x + 0.02, y), height(x, y - 0.02) - height(x, y + 0.02), 0.04).normalize();
-      out.push([x, y, z, step * Math.min(1.05, 0.42 + z * 3.4), n.x, n.y, n.z, z > 0.02 && read(x, y, 1) > 0.5 ? 5 : 1 + Math.min(1, z / 0.42) * 3]);
+      out.push([x, y, z, step * Math.min(1.05, 0.42 + z * 3.4), n.x, n.y, n.z, z > 0.02 && read(x, y, 1) > 0.5 ? 0 : 1 + Math.min(1, z / 0.42) * 3]);
     });
     const ground = new PlaneGeometry(2, 2, 64, 64);
     const at = ground.getAttribute('position');
@@ -491,6 +491,34 @@ const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
       c.fillStyle = '#f00';
       [40, 62, 34, 78, 56].forEach((bar, i) => c.fillRect(278 + i * 35, 430 - bar, 20, bar));
     }, 1, [0.08, 0.46]);
+  },
+
+  /** A rosette, as on a certificate: a scalloped disc with a star cut out of it, and two ribbons. */
+  seal() {
+    const out: Dot[] = [];
+    const [w, h, r] = [420, 560, 190];
+    const star = Array.from({ length: 10 }, (_, i) => [Math.sin((i * Math.PI) / 5), -Math.cos((i * Math.PI) / 5)].map((v) => v * (i % 2 ? 40 : 96)));
+    const picture = raster(w, h, (c) => {
+      c.translate(w / 2, r + 10);
+      for (const side of [1, -1]) {
+        c.beginPath();
+        for (const [x, y] of [[8, 120], [128, 90], [168, 352], [98, 306], [38, 356]]) c.lineTo(x * side, y);
+        c.fill();
+      }
+      c.beginPath();
+      for (let a = 0; a <= 360; a++) {
+        const edge = r * (0.94 + 0.06 * Math.cos((a * Math.PI * 14) / 180));
+        c.lineTo(Math.cos((a * Math.PI) / 180) * edge, Math.sin((a * Math.PI) / 180) * edge);
+      }
+      c.fill();
+      c.globalCompositeOperation = 'destination-out';
+      c.beginPath();
+      for (const [x, y] of star) c.lineTo(x, y);
+      c.fill();
+    });
+    const from = (x: number, y: number) => Math.hypot(x, y - (h / 2 - r - 10));
+    extrude(out, picture, { step: 6.6, depth: 64, back: 10, isInk: isDrawn, wall: 3, tag: (x, y) => (from(x, y) > r ? 1 : from(x, y) > 138 ? 2 : 4) });
+    return finish(out, { rest: [0.08, -0.4], sway: 0.34 });
   },
 
   /** The profile picture as a halftone print. Replace public/pfp.png and this follows. */

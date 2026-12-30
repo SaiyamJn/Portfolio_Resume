@@ -17,7 +17,7 @@ export function Toolkit() {
   const count = toolkit.flatMap((g) => g.skills).filter(used).length;
 
   return (
-    <section id="toolkit" className={`wrap ${s.split} ${s.flip}`} data-ground="plum">
+    <section id="toolkit" className={`${s.split} ${s.flip}`} data-ground="plum">
       <div className={s.side}>
         <Form shape="sphere" band={lit.length ? lit.join() : undefined} alt="A globe of dots cut into six bands, each in its own colour, one for each group of tools." className={s.sideForm} />
       </div>
@@ -27,7 +27,7 @@ export function Toolkit() {
           <div className={s.filter} role="group" aria-label="Show the tools used in one project">
             <button aria-pressed={!project} onClick={() => setSlug(undefined)}>Everything</button>
             {projects.map((p) => (
-              <button key={p.slug} data-sheet={p.ground} aria-pressed={p.slug === slug} onClick={() => setSlug(p.slug)}>{p.name}</button>
+              <button key={p.slug} aria-pressed={p.slug === slug} onClick={() => setSlug(p.slug)}>{p.name}</button>
             ))}
           </div>
           <p className={s.count} aria-live="polite">

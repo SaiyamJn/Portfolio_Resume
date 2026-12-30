@@ -13,6 +13,8 @@ const sections = [
   ['experience', 'Experience'],
   ['toolkit', 'Toolkit'],
   ['recognition', 'Awards'],
+  ['certificates', 'Certificates'],
+  ['design', 'Design'],
   ['contact', 'Contact'],
 ];
 

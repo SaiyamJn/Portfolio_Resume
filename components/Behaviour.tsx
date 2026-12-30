@@ -14,13 +14,26 @@ export function Behaviour() {
     // Also keeps the canvas in step: the page and the dots move in the same frame.
     const lenis = new Lenis({ autoRaf: true, anchors: true, lerp: 0.12 });
     scroller.current = lenis;
-    // The page holds still while something is open on top of it.
-    const hold = (e: Event) => {
-      if (e.target instanceof HTMLDialogElement) (e as ToggleEvent).newState === 'open' ? lenis.stop() : lenis.start();
-    };
-    document.addEventListener('toggle', hold, true);
+
+    // The wheel settles on a section of the front page: going down on the top of the next one, going up on the end of the
+    // one before. A turn too small to mean it goes back.
+    let settling: ReturnType<typeof setTimeout>;
+    lenis.on('virtual-scroll', ({ event, deltaY }) => {
+      clearTimeout(settling);
+      if (event.type !== 'wheel' || event.ctrlKey || !deltaY || !matchMedia('(min-width: 900px)').matches) return;
+      settling = setTimeout(() => {
+        if (document.querySelector('dialog[open]')) return;
+        const panels = [...document.querySelectorAll('main[data-settle] > section')].map((panel) => panel.getBoundingClientRect());
+        const ahead = lenis.targetScroll - scrollY;
+        const next = panels.findIndex(({ top }) => top - ahead > 1 && top - ahead < innerHeight - 1);
+        if (next < 1) return;
+        const [end, start] = [panels[next - 1].bottom + panels[0].left - innerHeight, panels[next].top - panels[0].left];
+        const shown = deltaY > 0 ? start - ahead < innerHeight - 60 : end - ahead > -60;
+        lenis.scrollTo(scrollY + (shown ? start : end), { lerp: 0.09 });
+      }, 110);
+    });
     return () => {
-      document.removeEventListener('toggle', hold, true);
+      clearTimeout(settling);
       lenis.destroy();
     };
   }, []);
@@ -37,11 +50,9 @@ export function Behaviour() {
           if (!isIntersecting) continue;
           // Set on the bar only. On the page itself every element would take part in the fade, on every frame of it.
           bar.dataset.ground = (target as HTMLElement).dataset.ground;
-          // What shows when the page is pulled past its end.
-          document.documentElement.style.backgroundColor = getComputedStyle(target).getPropertyValue('--bg');
         }
       },
-      { rootMargin: '-5% 0px -95% 0px' },
+      { rootMargin: '-6% 0px -94% 0px' },
     );
     document.querySelectorAll('main [data-ground]').forEach((sheet) => top.observe(sheet));
 

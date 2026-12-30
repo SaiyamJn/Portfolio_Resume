@@ -17,11 +17,11 @@ export const metadata: Metadata = {
   title: { default: `${person.name}, AI and full-stack developer`, template: `%s | ${person.name}` },
   description,
   authors: [{ name: person.name, url: person.github }],
-  openGraph: { type: 'website', siteName: person.name, title: person.name, description, images: [social] },
+  openGraph: { type: 'website', siteName: person.name, images: [social] },
   twitter: { card: 'summary_large_image' },
 };
 
-export const viewport: Viewport = { themeColor: '#fbf0eb' };
+export const viewport: Viewport = { themeColor: '#eeddd6' };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

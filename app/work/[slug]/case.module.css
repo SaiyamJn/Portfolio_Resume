@@ -1,4 +1,4 @@
-/* The first and the last sheet are those of the home page. Everything between them is here.
+/* The first and the last panel are those of the home page. Everything between them is here.
    Phones first. Wide layouts start at 900px. */
 
 .facts {
@@ -22,11 +22,8 @@
 }
 
 /* ---------- Body ---------- */
-.body {
-  padding-block: var(--section) calc(var(--section) + var(--edge) * 0.5);
-}
-
 .summary {
+  margin-top: clamp(1rem, 4vw, 4rem);
   max-width: 34ch;
   font-size: var(--step-3);
   font-weight: 550;
@@ -170,11 +167,11 @@
   margin-top: 2.5rem;
 }
 
-/* The project's own colour, deeper with every layer. */
+/* One colour, deeper with every layer. */
 .system > li {
   padding: 1.35rem clamp(1.1rem, 2.5vw, 2rem) 1.6rem;
   border-radius: 16px;
-  background: color-mix(in srgb, var(--tint) calc(12% + var(--deep) * 68%), var(--bg));
+  background: color-mix(in srgb, var(--lilac) calc(28% + var(--deep) * 72%), var(--bg));
 }
 
 .system h3 {
@@ -235,7 +232,6 @@
 }
 
 .print {
-  --plate: var(--tint);
   overflow: hidden;
   border-radius: 12px;
 }
