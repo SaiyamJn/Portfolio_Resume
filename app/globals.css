@@ -1,72 +1,31 @@
 /* ---------- Colour ----------
-   Taken from the portrait: plum, indigo and a little coral. Everything else is a tint of the plum. */
+   Paper, ink and one accent, the indigo of the portrait. Coral only ever appears as a spark in the sculptures. */
 :root {
-  --plum: #180e1e;
-  --indigo: #4b31e3;
-  --lilac: #cdc4ff;
-  --coral: #ff8a57;
-  --white: #fff;
-  --mist: #f1eef5;
-  --frame: #e5e0eb;
-}
-
-/* ---------- Grounds ----------
-   Every section names the ground of its panel, with data-ground. */
-:root,
-[data-ground='paper'] {
-  --bg: var(--white);
+  --bg: #f8f6fa;
   --fg: #1c1223;
-  --soft: #6a5f73;
-  --line: rgb(28 18 35 / 0.14);
-  --tile: var(--mist);
-  --accent: var(--indigo);
-  --bead: #8674ff;
+  --soft: #6a6073;
+  --line: rgb(28 18 35 / 0.13);
+  --tile: #ebe6f7;
+  --indigo: #4b31e3;
+  --bead: #7f6dff;
 }
 
-[data-ground='lilac'] {
-  --bg: #ddd6fc;
-  --soft: #574c69;
-  --line: rgb(28 18 35 / 0.2);
-  --tile: rgb(255 255 255 / 0.5);
-}
-
-[data-ground='plum'] {
-  --bg: var(--plum);
-  --fg: #f9f6fb;
-  --soft: #b6a9c0;
-  --line: rgb(249 246 251 / 0.17);
-  --tile: rgb(249 246 251 / 0.08);
-  --accent: var(--lilac);
-  --bead: var(--indigo);
-}
-
-[data-ground='indigo'] {
-  --bg: var(--indigo);
-  --fg: var(--white);
-  --soft: #d9d2ff;
-  --line: rgb(255 255 255 / 0.26);
-  --tile: rgb(255 255 255 / 0.12);
-  --accent: var(--white);
-  --bead: var(--plum);
-}
-
-/* ---------- Type scale and space ----------
-   One family. Ratio grows from about 1.2 on a phone to 1.4 on a wide screen. */
+/* ---------- Type and space ----------
+   One family and five sizes. The page is one column of at most 72rem, and what is around it stays empty. */
 :root {
-  --step--1: clamp(0.8125rem, 0.79rem + 0.1vw, 0.9rem);
-  --step-0: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
-  --step-1: clamp(1.125rem, 1.06rem + 0.3vw, 1.375rem);
-  --step-2: clamp(1.375rem, 1.2rem + 0.75vw, 1.9375rem);
-  --step-3: clamp(1.75rem, 1.4rem + 1.5vw, 2.75rem);
-  --step-4: clamp(2.125rem, 1.5rem + 2.6vw, 4rem);
-  --step-5: clamp(2.625rem, 1.55rem + 4.3vw, 5.5rem);
+  --small: 0.875rem;
+  --large: clamp(1.125rem, 1.08rem + 0.2vw, 1.1875rem);
+  --lead: clamp(1.1875rem, 1.1rem + 0.4vw, 1.375rem);
+  --h2: clamp(1.5rem, 1.35rem + 0.6vw, 1.875rem);
+  --h1: clamp(2.25rem, 1.8rem + 1.9vw, 3.5rem);
 
-  --gutter: clamp(1.25rem, 4vw, 4.5rem);
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+  /* From the column to the edge of the window. */
+  --edge: max(var(--gutter), (100vw - 72rem) / 2);
   --gap: clamp(1rem, 2vw, 2rem);
-  --seam: clamp(0.5rem, 0.8vw, 0.75rem);
-  --radius: clamp(1.25rem, 2vw, 2rem);
-  --radius-small: clamp(0.75rem, 1.1vw, 1.125rem);
-  --nav: clamp(4rem, 5vw, 4.75rem);
+  --between: clamp(5.5rem, 11vw, 9rem);
+  --radius: clamp(0.875rem, 1.5vw, 1.25rem);
+  --nav: clamp(4rem, 6vw, 5rem);
   --out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -80,31 +39,48 @@
 html {
   /* Everything is set in rem, so a very wide screen gets larger type. */
   font-size: clamp(100%, 0.4vw + 0.64rem, 131%);
-  background: var(--frame);
+  background: var(--bg);
   color: var(--fg);
-  /* The scrollbar is a part of the frame. */
-  scrollbar-color: #877993 var(--frame);
+  scrollbar-color: #a79db1 var(--bg);
   -webkit-text-size-adjust: 100%;
+  interpolate-size: allow-keywords;
+}
+
+/* The sculptures reach to the edge of the window, and under its scrollbar. On both, or the window takes the one of the body. */
+html,
+body {
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
   font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: var(--step-0);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  overflow-x: clip;
 }
 
 h1,
 h2,
 h3 {
   margin: 0;
-  font-stretch: 112%;
+  font-size: 1em;
   font-weight: 560;
-  letter-spacing: -0.035em;
-  line-height: 1.02;
   text-wrap: balance;
+}
+
+h1,
+h2 {
+  font-stretch: 112%;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+h1 {
+  font-size: var(--h1);
+}
+
+h2 {
+  font-size: var(--h2);
 }
 
 p,
@@ -123,7 +99,8 @@ ol {
 }
 
 p,
-li {
+li,
+dd {
   text-wrap: pretty;
 }
 
@@ -143,16 +120,14 @@ button {
   cursor: pointer;
 }
 
-/* The page under an open dialog holds still, and keeps the room for its scrollbar, so nothing moves sideways. That room
-   takes the colour of the root, which has to be the one of the dialog. */
+/* The page under an open dialog holds still, and keeps the room for its scrollbar, so nothing moves sideways. */
 html:has(dialog[open]) {
   overflow: hidden;
   scrollbar-gutter: stable;
-  background: var(--plum);
 }
 
 :focus-visible {
-  outline: 2px solid var(--fg);
+  outline: 2px solid var(--indigo);
   outline-offset: 4px;
 }
 
@@ -163,28 +138,25 @@ html:has(dialog[open]) {
 
 ::selection {
   background: var(--indigo);
-  color: var(--white);
+  color: #fff;
 }
 
-/* ---------- Panels ----------
-   Every section is a panel of its own on the frame, with the same margins inside. */
-main {
-  display: grid;
-  gap: var(--seam);
-  padding: var(--seam);
+main,
+.footer {
+  width: min(100% - 2 * var(--gutter), 72rem);
+  margin-inline: auto;
 }
 
-:where(main > [data-ground]) {
-  position: relative;
-  isolation: isolate;
-  container-type: inline-size;
-  overflow: clip;
-  min-width: 0;
-  padding: clamp(4rem, 7vw, 7rem) var(--gutter);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--fg);
-  scroll-margin-top: var(--seam);
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  margin-top: calc(var(--between) / 2);
+  padding-block: 1.5rem 2rem;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-size: var(--small);
 }
 
 /* ---------- Shared pieces ---------- */
@@ -210,24 +182,22 @@ main {
   overflow: hidden;
   display: inline-flex;
   align-items: center;
-  gap: 0.75em;
-  min-height: 3.25rem;
-  padding: 0 1.45rem 0 1.2rem;
+  gap: 0.7em;
+  min-height: 2.875rem;
+  padding: 0 1.3rem 0 1.05rem;
   border: 0;
   border-radius: 99px;
   background: var(--fg);
   color: var(--bg);
-  font-size: var(--step-0);
-  font-weight: 600;
+  font-weight: 580;
   text-decoration: none;
-  transition: color 0.35s var(--out);
 }
 
 .button::before,
 .button::after {
   content: '';
-  width: 0.55em;
-  height: 0.55em;
+  width: 0.5em;
+  height: 0.5em;
   border-radius: 50%;
   background: var(--bead);
 }
@@ -239,37 +209,61 @@ main {
 .button::after {
   position: absolute;
   z-index: -1;
-  left: 1.2rem;
+  left: 1.05rem;
   top: 50%;
-  margin-top: -0.275em;
-  transition: transform 0.6s var(--out);
+  margin-top: -0.25em;
+  background: var(--indigo);
+  scale: 0;
+  transition: scale 0.6s var(--out);
 }
 
-@media (hover: hover) {
-  .button:hover {
-    color: var(--white);
-  }
-
-  .button:hover::after {
-    transform: scale(70);
-  }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.375rem;
+  padding: 0 1rem;
+  border: 1px solid rgb(28 18 35 / 0.2);
+  border-radius: 99px;
+  background: none;
+  font-size: var(--small);
+  font-weight: 560;
+  text-decoration: none;
+  transition: background 0.25s, color 0.25s, border-color 0.25s;
 }
 
 .link {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  font-weight: 600;
+  font-weight: 580;
   text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.3em;
-  text-decoration-color: color-mix(in srgb, currentColor 32%, transparent);
-  transition: text-decoration-color 0.2s;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  transition: text-decoration-color 0.25s, color 0.25s;
 }
 
 @media (hover: hover) {
+  .button:hover::after {
+    scale: 70;
+  }
+
+  .pill:hover {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+
   .link:hover {
+    color: var(--indigo);
     text-decoration-color: currentColor;
+  }
+}
+
+/* A finger needs more room than a pointer. */
+@media (pointer: coarse) {
+  .pill {
+    min-height: 2.75rem;
   }
 }
 
@@ -277,29 +271,29 @@ main {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1.25rem;
+  gap: 0.5rem 1.5rem;
 }
 
 /* A list with a bead before every line. */
 .beads {
   display: grid;
-  gap: 0.7rem;
+  gap: 0.5rem;
 }
 
 .beads li {
   position: relative;
-  padding-left: 1.4rem;
+  padding-left: 1.25rem;
 }
 
 .beads li::before {
   content: '';
   position: absolute;
-  top: 0.55em;
+  top: 0.6em;
   left: 0;
-  width: 0.45rem;
-  height: 0.45rem;
+  width: 0.375rem;
+  height: 0.375rem;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--bead);
 }
 
 .visually-hidden {
@@ -317,10 +311,30 @@ main {
   user-select: none;
 }
 
+/* Anything fixed would be printed on every sheet. */
+@media print {
+  .skip,
+  body > header {
+    display: none;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  li,
+  figure,
+  details {
+    break-inside: avoid;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  *::details-content {
     animation: none !important;
     transition-duration: 0.01ms !important;
   }

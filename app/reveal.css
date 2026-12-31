@@ -14,7 +14,7 @@
   }
 
   [data-reveal=''][data-state='in'] {
-    animation: arrive 0.9s var(--out) calc(var(--i, 0) * 70ms) backwards;
+    animation: arrive 0.9s var(--out) calc(var(--i, 0) * 60ms) backwards;
   }
 
   /* Headings come up word by word, each through its own slot. */
@@ -37,14 +37,14 @@
   }
 
   [data-reveal='open'][data-state='in'] > * {
-    animation: open 1.3s var(--out) calc(var(--i, 0) * 80ms) backwards;
+    animation: open 1.2s var(--out) calc(var(--i, 0) * 60ms) backwards;
   }
 }
 
 @keyframes arrive {
   from {
     opacity: 0;
-    transform: translateY(1.5rem);
+    transform: translateY(1rem);
   }
 }
 
@@ -58,7 +58,7 @@
 @keyframes open {
   from {
     clip-path: inset(100% 0 0);
-    transform: scale(1.12);
+    transform: scale(1.08);
   }
 
   to {

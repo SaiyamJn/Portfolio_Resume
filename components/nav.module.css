@@ -1,24 +1,26 @@
 .bar {
   position: fixed;
-  inset: var(--seam) var(--seam) auto;
+  inset: 0 0 auto;
   z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: clamp(1rem, 4vw, 2rem);
-  height: var(--nav);
-  padding-inline: var(--gutter);
-  border-radius: var(--radius-small);
-  color: var(--fg);
-  transition: translate 0.6s var(--out), background 0.4s;
+  transition: translate 0.6s var(--out), background 0.3s, box-shadow 0.3s;
 }
 
-/* Away from the first panel it brings a ground of its own. */
-.bar:not([data-state='top']) {
-  background: var(--plum);
+.bar > div {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  width: min(100% - 2 * var(--gutter), 72rem);
+  height: var(--nav);
+  margin-inline: auto;
+}
+
+.bar[data-state='shown'] {
+  background: var(--bg);
+  box-shadow: 0 1px var(--line);
 }
 
 .bar[data-state='hidden']:not(:has(:focus-visible)) {
-  translate: 0 calc(-100% - 2 * var(--seam));
+  translate: 0 -100%;
 }
 
 .bar a {
@@ -28,30 +30,38 @@
 .home {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.7rem;
   margin-right: auto;
   font-stretch: 108%;
-  font-weight: 600;
+  font-weight: 580;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
 
 .home svg {
-  height: 1.9rem;
+  height: 1.5rem;
+  color: var(--indigo);
+}
+
+.home span {
+  transition: opacity 0.3s;
+}
+
+.home[data-quiet]:not(:focus-visible) span {
+  opacity: 0;
 }
 
 .links {
   display: flex;
-  gap: 0.25rem;
 }
 
 .links a {
   position: relative;
   display: block;
-  padding: 0.65rem 0.85rem;
+  padding: 0.7rem 0.8rem;
   color: var(--soft);
-  font-size: var(--step--1);
-  font-weight: 550;
+  font-size: var(--small);
+  font-weight: 530;
   transition: color 0.25s;
 }
 
@@ -64,12 +74,12 @@
   content: '';
   position: absolute;
   left: 50%;
-  bottom: 0.1rem;
-  width: 5px;
-  height: 5px;
-  margin-left: -2.5px;
+  bottom: 0.2rem;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
   border-radius: 50%;
-  background: var(--coral);
+  background: var(--indigo);
   scale: 0;
   transition: scale 0.4s var(--out);
 }
@@ -78,34 +88,13 @@
   scale: 1;
 }
 
-.resume,
-.open,
-.close {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0 1.25rem;
-  border: 0;
-  border-radius: 99px;
-  background: var(--fg);
-  color: var(--bg);
-  font-size: var(--step--1);
-  font-weight: 600;
-  transition: background 0.25s, color 0.25s;
-}
-
 @media (hover: hover) {
   .links a:hover {
     color: var(--fg);
   }
-
-  .resume:hover {
-    background: var(--indigo);
-    color: var(--white);
-  }
 }
 
-.open {
+.bar .open {
   display: none;
 }
 
@@ -113,13 +102,13 @@
   display: none;
 }
 
-@media (max-width: 1050px) {
+@media (max-width: 819px) {
   .links,
-  .resume {
+  .bar .resume {
     display: none;
   }
 
-  .open {
+  .bar .open {
     display: inline-flex;
   }
 
@@ -134,27 +123,27 @@
     max-width: none;
     max-height: none;
     margin: 0;
-    padding: 2rem calc(var(--seam) + var(--gutter)) 2.5rem;
+    padding: 2rem var(--gutter) 2.5rem;
     border: 0;
     background: var(--bg);
     color: var(--fg);
-    animation: unfold 0.6s var(--out);
+    animation: unfold 0.5s var(--out);
   }
 
   .close {
     position: absolute;
-    top: calc(var(--seam) + (var(--nav) - 2.75rem) / 2);
-    right: calc(var(--seam) + var(--gutter));
+    top: calc((var(--nav) - 2.75rem) / 2);
+    right: var(--gutter);
   }
 
   .menu li a {
     display: block;
-    padding: 0.4rem 0;
-    font-size: clamp(1.9rem, 9.5vw, 3.25rem);
+    padding-block: 0.55rem;
+    font-size: 1.75rem;
     font-stretch: 112%;
     font-weight: 560;
     letter-spacing: -0.035em;
-    line-height: 1.1;
+    line-height: 1.2;
   }
 }
 

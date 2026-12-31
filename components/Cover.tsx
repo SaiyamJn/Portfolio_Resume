@@ -6,7 +6,7 @@ export async function picture(file: string): Promise<StaticImageData> {
   return (await import(`@/content/images/${file}`)).default;
 }
 
-/** Screens of a project, set on the same tile for every one of them. */
+/** The screens on the tile of a project: one window, two that overlap, or three phones. */
 export async function Cover({ project: { cover, shots } }: { project: Project }) {
   const screens = await Promise.all(cover.map(async (src) => ({ src, image: await picture(src), phone: shots.find((shot) => shot.src === src)?.phone })));
   return (

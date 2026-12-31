@@ -1,15 +1,17 @@
-/* Over the ground of the panel, and under everything on it. */
-.back {
+/* In front of the block it belongs to, so beads fly over words and pictures. `--over` lets it reach past that block.
+   The shadow falls on whatever is behind. */
+.front {
   position: absolute;
-  inset: 0;
-  z-index: -1;
+  inset: var(--over, 0);
+  z-index: 1;
   pointer-events: none;
 }
 
-.back canvas {
+.front canvas {
   display: block;
   width: 100%;
   height: 100%;
+  filter: drop-shadow(0.5rem 2.5rem 2rem rgb(52 36 130 / 0.28));
 }
 
 .seat {
@@ -20,7 +22,7 @@
 }
 
 @media print {
-  .back {
+  .front {
     display: none;
   }
 }

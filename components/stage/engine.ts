@@ -1,16 +1,16 @@
 import {
-  BufferAttribute, BufferGeometry, Color, Group, Mesh, PerspectiveCamera, PlaneGeometry, Points, Scene, ShaderMaterial,
-  Vector2, Vector3, Vector4, WebGLRenderer,
+  BufferAttribute, BufferGeometry, Color, CustomBlending, Group, Mesh, OneFactor, OneMinusSrcAlphaFactor, PerspectiveCamera, Points, Scene,
+  ShaderMaterial, Vector3, WebGLRenderer,
 } from 'three';
 import type { ShapeName } from '@/content/site';
-import { body as inside, fragment, TRAIL, vertex, wall } from './shaders';
+import { body as inside, fragment, TRAIL, vertex } from './shaders';
 import { COUNT, shape, type Shape } from './shapes';
 
 export { prepare } from './shapes';
 
 /**
- * A sculpture of 10,240 beads on a stage of its own. The canvas covers the whole panel, so beads can fly past the
- * sculpture without being cut off, and `seat` is the element inside the panel where the sculpture stands.
+ * A sculpture of 10,240 beads. The canvas is clear and covers the whole block around it, so beads can fly past the
+ * sculpture without being cut off, and `seat` is the element inside that block where the sculpture stands.
  */
 
 const FOV = 28;
@@ -22,23 +22,17 @@ const settle = (from: number, to: number, speed: number, dt: number) => mix(to, 
 
 const colour = (hex: string, strength = 1) => new Vector3().setFromColor(new Color(hex)).multiplyScalar(strength);
 
-/** The beads are pearl. What gives them colour is the light: a white lamp in front, indigo on the left, coral on the right. */
-const looks = {
-  plum: {
-    inks: ['#fffdfb', '#ff8f5e', '#6d56ff', '#33203f'],
-    key: colour('#fff3ea', 1.2), left: colour('#5236f5', 1.7), right: colour('#ff6a38', 1.05), sky: colour('#8d80e8', 0.34), ground: colour('#2a1450', 0.6),
-    core: colour('#140b1a'), near: colour('#33203f'), far: colour('#180e1e'),
-  },
-  indigo: {
-    inks: ['#ffffff', '#ffb59a', '#a99aff', '#4a30c8'],
-    key: colour('#fff6f0', 1.5), left: colour('#a99aff', 0.45), right: colour('#ff8a57', 1), sky: colour('#e6e1ff', 0.7), ground: colour('#5a41dc', 0.62),
-    core: colour('#2c1a9a'), near: colour('#5a41ee'), far: colour('#4b31e3'),
-  },
-};
-export type Look = keyof typeof looks;
+/** Three materials: indigo for almost everything, coral and lilac for details. */
+const inks = ['#5a41f2', '#ff8f5e', '#cfc6ff'].map((hex) => colour(hex));
+/** A white lamp in front, violet from the left, coral from below on the right. */
+const key = colour('#ffffff', 1.25);
+const left = colour('#8f7bff', 1.4);
+const right = colour('#ff7a45', 1.8);
+const sky = colour('#e0d9ff', 0.6);
+const ground = colour('#3a2068', 0.6);
+const core = colour('#2c1c96');
 
-export function open(canvas: HTMLCanvasElement, seat: HTMLElement, look: Look, still: boolean) {
-  const { inks, key, left, right, sky, ground, core, near, far } = looks[look];
+export function open(canvas: HTMLCanvasElement, seat: HTMLElement, still: boolean) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   const camera = new PerspectiveCamera(FOV, 1, 10, 20000);
   const scene = new Scene();
@@ -47,27 +41,23 @@ export function open(canvas: HTMLCanvasElement, seat: HTMLElement, look: Look, s
 
   const uniforms = {
     uMorph: { value: 0 }, uShow: { value: 0 }, uTime: { value: 0 }, uPixels: { value: 1 }, uFocal: { value: 1 }, uBurst: { value: 0 },
-    uInks: { value: inks.map((hex) => colour(hex)) },
+    uInks: { value: inks },
     uKey: { value: key }, uLeft: { value: left }, uRight: { value: right }, uSky: { value: sky }, uGround: { value: ground },
     uCore: { value: core }, uLamp: { value: new Vector3() },
     /** How much of the body is there: it comes in only when all beads are in place. */
     uFilled: { value: 0 },
-    uBands: { value: new Float32Array(8) },
     uTrail: { value: Array.from({ length: TRAIL }, () => new Vector3()) },
   };
   const geometry = new BufferGeometry();
   geometry.setAttribute('aSeed', new BufferAttribute(new Float32Array(COUNT).map((_, i) => (i * 0.61803398875) % 1), 1));
   geometry.setDrawRange(0, COUNT);
-  const beads = new Points(geometry, new ShaderMaterial({ uniforms, vertexShader: vertex, fragmentShader: fragment, alphaToCoverage: true }));
-  const body = new Mesh(new BufferGeometry(), new ShaderMaterial({ uniforms, vertexShader: inside.vertex, fragmentShader: inside.fragment, alphaToCoverage: true }));
+  // The body first, and beads blended onto it: otherwise the page would shine through where their rims meet.
+  const onto = { uniforms, alphaToCoverage: true, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor } as const;
+  const body = new Mesh(new BufferGeometry(), new ShaderMaterial({ ...onto, vertexShader: inside.vertex, fragmentShader: inside.fragment }));
+  const beads = new Points(geometry, new ShaderMaterial({ ...onto, vertexShader: vertex, fragmentShader: fragment }));
   beads.frustumCulled = body.frustumCulled = false;
+  beads.renderOrder = 1;
   group.add(body, beads);
-
-  const pool = { uPool: { value: new Vector4() }, uSize: { value: new Vector2() }, uNear: { value: near }, uFar: { value: far } };
-  const back = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ uniforms: pool, vertexShader: wall.vertex, fragmentShader: wall.fragment, depthWrite: false, depthTest: false }));
-  back.frustumCulled = false;
-  back.renderOrder = -1;
-  scene.add(back);
 
   // Where the sculpture stands, in pixels from the middle of the canvas.
   let [width, height] = [0, 0];
@@ -81,7 +71,6 @@ export function open(canvas: HTMLCanvasElement, seat: HTMLElement, look: Look, s
     // One unit is one CSS pixel at the depth of the page.
     uniforms.uFocal.value = height / 2 / Math.tan((FOV * Math.PI) / 360);
     camera.position.z = uniforms.uFocal.value;
-    pool.uSize.value.set(width, height);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     const [all, box] = [canvas.getBoundingClientRect(), seat.getBoundingClientRect()];
@@ -118,7 +107,6 @@ export function open(canvas: HTMLCanvasElement, seat: HTMLElement, look: Look, s
   /** Seconds since it first came into view, and since the last click. */
   let age = 0;
   let burst = 9;
-  let lit: number[] = [];
 
   const pointer = { x: 0, y: 0, lastX: 0, lastY: 0, seen: false, step: 0, time: 0 };
   /** How far it is turned away from its best side, and how fast it is turning, in radians per second. */
@@ -140,8 +128,7 @@ export function open(canvas: HTMLCanvasElement, seat: HTMLElement, look: Look, s
     uniforms.uTime.value = time;
     uniforms.uMorph.value = morph;
     uniforms.uShow.value = still ? 1 : ease(clamp(age / 0.7));
-    uniforms.uBurst.value = Math.max(thrown, (1 - arrived) * 1.35);
-    uniforms.uBands.value.forEach((v, i, all) => (all[i] = still ? Number(lit.includes(i)) : settle(v, lit.includes(i) ? 1 : 0, 8, dt)));
+    uniforms.uBurst.value = Math.max(thrown * 0.5, (1 - arrived) * 1.35);
 
     const m = ease(morph);
     const scale = Math.min(place.w / mix(from.size[0], to.size[0], m), place.h / mix(from.size[1], to.size[1], m));
@@ -158,9 +145,7 @@ export function open(canvas: HTMLCanvasElement, seat: HTMLElement, look: Look, s
     const reach = Math.max(place.w, place.h);
     lean.x = settle(lean.x, clamp((px - place.x) / reach, -1), 3, dt);
     lean.y = settle(lean.y, clamp((py - place.y) / reach, -1), 3, dt);
-    uniforms.uLamp.value.set(place.x + (0.62 + lean.x * 0.9) * place.w, place.y + (0.6 + lean.y * 0.7) * place.h, place.h * 1.2 - uniforms.uFocal.value);
-
-    pool.uPool.value.set(place.x + (0.1 + lean.x * 0.25) * place.w, place.y + (0.08 + lean.y * 0.2) * place.h, reach * 0.95, reach * 0.8);
+    uniforms.uLamp.value.set(place.x + (0.12 + lean.x * 0.9) * place.w, place.y + (0.6 + lean.y * 0.7) * place.h, place.h * 1.2 - uniforms.uFocal.value);
 
     if (!spin.held) {
       // Scrolling the page gives it a push.
@@ -178,9 +163,8 @@ export function open(canvas: HTMLCanvasElement, seat: HTMLElement, look: Look, s
     spin.vx *= slow;
 
     const sway = still ? 0 : mix(from.sway, to.sway, m);
-    const round = still ? 0 : time * mix(from.round, to.round, m);
     group.rotation.x = mix(from.rest[0], to.rest[0], m) + spin.x - lean.y * 0.12 + Math.sin(time * 0.43) * sway * 0.25;
-    group.rotation.y = mix(from.rest[1], to.rest[1], m) + spin.y + round + lean.x * 0.2 + Math.sin(time * 0.36) * sway;
+    group.rotation.y = mix(from.rest[1], to.rest[1], m) + spin.y + lean.x * 0.2 + Math.sin(time * 0.36) * sway;
     group.position.set(place.x, place.y, 0);
     group.scale.setScalar(scale);
 
@@ -247,10 +231,6 @@ export function open(canvas: HTMLCanvasElement, seat: HTMLElement, look: Look, s
       next = name;
       // Built in the background. Without motion nothing else would draw it when it is done.
       if (still) (function wait() { if (shape(name)) draw(0); else setTimeout(wait, 60); })();
-    },
-    light(bands: number[]) {
-      lit = bands;
-      if (still) draw(0);
     },
     stop() {
       cancelAnimationFrame(request);

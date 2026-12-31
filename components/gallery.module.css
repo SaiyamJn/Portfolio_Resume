@@ -1,144 +1,101 @@
-.grid a,
-.fan a {
+.row a,
+.wall a {
   display: block;
   text-decoration: none;
 }
 
-.text,
-.text > * {
+.card {
   display: block;
+  overflow: hidden;
+  border-radius: calc(var(--radius) * 0.6);
 }
 
-.text strong {
-  margin-top: 0.9rem;
-  font-weight: 600;
-  line-height: 1.3;
+.card img {
+  width: 100%;
+  transition: scale 0.8s var(--out);
 }
 
-.text span {
-  margin-top: 0.15rem;
-  color: var(--soft);
-  font-size: var(--step--1);
+.text {
+  display: block;
+  margin-top: 0.75rem;
+  font-size: var(--small);
   line-height: 1.45;
 }
 
-.card {
-  position: relative;
+.text strong {
   display: block;
-  overflow: hidden;
-  border-radius: var(--radius-small);
-  background: var(--tile);
+  font-weight: 560;
 }
 
-/* ---------- Grid ----------
-   Every tile has the same size, and the picture on it is whole, whatever its shape. */
-.grid {
+.text span {
+  color: var(--soft);
+}
+
+/* ---------- Row ----------
+   Each picture is as wide as its shape asks for, so all in a line end up equally high. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem clamp(0.5rem, 1.2vw, 1rem);
+}
+
+.row li {
+  flex: var(--ratio) 1 calc(var(--ratio) * 9rem);
+  min-width: 0;
+}
+
+/* ---------- Wall ---------- */
+.wall {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1.75rem, 3vw, 3rem) var(--gap);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1vw, 0.875rem);
 }
 
-.grid .card {
+.wall .card {
   container-type: size;
   display: grid;
   place-items: center;
   aspect-ratio: 4 / 3;
+  background: var(--tile);
 }
 
-.grid img {
-  width: min(84cqw, 82cqh * var(--ratio));
-  border-radius: 3px;
-  box-shadow: 0 0.6rem 1.6rem rgb(24 14 30 / 0.16), 0 0 0 1px rgb(24 14 30 / 0.06);
-  transition: scale 0.7s var(--out);
+.wall img {
+  width: min(80cqw, 78cqh * var(--ratio));
+  border-radius: 2px;
+  box-shadow: 0 0.3rem 0.8rem rgb(24 14 30 / 0.14);
 }
 
-/* ---------- Fan ----------
-   On a phone, a strip to swipe through. */
-.fan {
-  --tall: clamp(19rem, 58svh, 30rem);
-  display: flex;
-  gap: 0.75rem;
-  margin-inline: calc(-1 * var(--gutter));
-  padding-inline: var(--gutter);
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scroll-padding-inline: var(--gutter);
-  scrollbar-width: none;
-}
-
-.fan li {
-  flex: none;
-  scroll-snap-align: start;
-}
-
-.fan .card {
-  height: var(--tall);
-}
-
-.fan img {
-  width: calc(var(--tall) * var(--ratio));
-  max-width: none;
-  height: 100%;
-  object-fit: cover;
-}
-
-@media (min-width: 700px) {
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+@media (max-width: 599px) {
+  .row .text span {
+    display: none;
   }
 }
 
-@media (min-width: 1000px) {
-  .grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  /* One poster is open and the others are strips of it. The first one, until another has the pointer or the focus. */
-  .fan {
-    --tall: clamp(22rem, 61svh, 44rem);
-    margin-inline: 0;
-    padding-inline: 0;
-    overflow: visible;
-  }
-
-  .fan li {
-    flex: 1 1 0;
-    min-width: 0;
-    transition: flex-grow 0.8s var(--out), flex-basis 0.8s var(--out);
-  }
-
-  .fan li:is(:hover, :focus-within),
-  .fan:not(:has(li:is(:hover, :focus-within))) li:first-child {
-    flex: 0 0 calc(var(--tall) * var(--ratio));
-  }
-
-  .fan img {
-    position: absolute;
-    left: 50%;
-    translate: -50%;
-  }
-
-  .fan .text > * {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+@media (min-width: 600px) {
+  .wall {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 
 @media (hover: hover) {
-  .grid a:hover img {
-    scale: 1.05;
+  .row a:hover img {
+    scale: 1.04;
+  }
+
+  .wall a:hover img {
+    scale: 1.12;
   }
 }
 
-/* ---------- Viewer ---------- */
+/* ---------- Viewer ----------
+   A clean sheet with one picture. Its bar sits where the header of the page was. */
 .viewer {
   width: 100%;
   height: 100%;
   max-width: none;
   max-height: none;
   margin: 0;
-  padding: 1.25rem var(--gutter);
+  padding: 0;
   border: 0;
   background: var(--bg);
   color: var(--fg);
@@ -147,7 +104,6 @@
 .viewer[open] {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
   animation: appear 0.35s var(--out);
 }
 
@@ -156,51 +112,47 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+  width: min(100% - 2 * var(--gutter), 72rem);
+  min-height: var(--nav);
+  margin-inline: auto;
 }
 
 .bar p {
-  flex: 1 1 16rem;
+  flex: 1;
   color: var(--soft);
-  font-size: var(--step--1);
+  font-size: var(--small);
+  line-height: 1.4;
 }
 
 .bar strong {
   display: block;
   color: var(--fg);
-  font-size: var(--step-0);
-  font-weight: 600;
+  font-weight: 580;
 }
 
-.bar button {
-  min-height: 2.75rem;
-  padding: 0 1.15rem;
-  border: 0;
-  border-radius: 99px;
-  background: var(--tile);
-  font-size: var(--step--1);
-  font-weight: 600;
-  transition: background 0.2s, color 0.2s;
-}
-
-.bar button:last-child {
-  background: var(--fg);
-  color: var(--bg);
-}
-
-@media (hover: hover) {
-  .bar button:hover {
-    background: var(--indigo);
-    color: var(--white);
-  }
-}
-
-/* As large as fits. The small picture stands in until the large one is here. */
+/* As large as fits, with room around it. The small picture stands in until the large one is here. */
 .large {
   overflow: hidden;
-  width: min(100%, (100svh - 9rem) * var(--ratio));
+  width: min(100% - 2 * var(--gutter), 60rem, (100svh - var(--nav) - 5rem) * var(--ratio));
   margin: auto;
-  border-radius: 10px;
+  border-radius: 0.5rem;
+  box-shadow: 0 1.5rem 4rem rgb(24 14 30 / 0.18), 0 0 0 1px rgb(24 14 30 / 0.07);
+  translate: 0 -0.5rem;
   animation: grow 0.6s var(--out);
+}
+
+@media (max-width: 599px) {
+  .bar {
+    padding-top: 1rem;
+  }
+
+  .bar p {
+    flex-basis: 100%;
+  }
+
+  .bar button:last-child {
+    margin-left: auto;
+  }
 }
 
 .large img {

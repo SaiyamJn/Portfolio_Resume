@@ -1,32 +1,35 @@
-import { Box3, BoxGeometry, BufferAttribute, BufferGeometry, CatmullRomCurve3, Euler, Matrix4, PlaneGeometry, SphereGeometry, TubeGeometry, Vector3 } from 'three';
+import {
+  Box3, BoxGeometry, BufferAttribute, BufferGeometry, CatmullRomCurve3, Euler, ExtrudeGeometry, Matrix4, PlaneGeometry, ShapePath,
+  SphereGeometry, TubeGeometry, Vector3,
+} from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { toolkit, type ShapeName } from '@/content/site';
+import type { ShapeName } from '@/content/site';
+import { atRest } from './rest';
 
 /** Every shape has the same number of beads, so any shape can turn into any other. */
 export const COUNT = 10240;
 
-/** What a bead is made of: the place of its colour in `looks`, see engine.ts. */
-const [PEARL, CORAL, INDIGO, DARK] = [0, 1, 2, 3];
+/** What a bead is made of: the place of its colour in `inks`, see engine.ts. */
+const [INDIGO, CORAL, LILAC] = [0, 1, 2];
 
 export type Shape = {
   /** x, y, z, size */
   dots: BufferAttribute;
-  /** x, y, z, tag. The tag is the material, plus ten times the band the bead belongs to. */
+  /** x, y, z, material */
   normals: BufferAttribute;
   /** How much of the surroundings a bead sees: 1 in the open, less in a corner. */
   shade: BufferAttribute;
   /** How it is turned when nobody touches it, and how wide and high it looks that way. */
   rest: [x: number, y: number];
   size: [w: number, h: number];
-  /** How far it sways, and how fast it goes round. */
+  /** How far it sways. */
   sway: number;
-  round: number;
   /** The body under the beads. */
-  solid?: BufferGeometry;
+  solid: BufferGeometry;
 };
 
 type Dot = [x: number, y: number, z: number, size: number, nx: number, ny: number, nz: number, tag: number];
-type Options = { rest?: [number, number]; sway?: number; round?: number; solid?: BufferGeometry[] };
+type Options = { rest: [number, number]; sway: number; solid: BufferGeometry[] };
 
 /** Same seed, same numbers: the shapes look identical on every visit. */
 function seeded(seed: number) {
@@ -76,7 +79,7 @@ function shadeOf(dots: Float32Array, normals: Float32Array) {
 }
 
 /** Centres and scales a set of beads as seen at rest, brings it to COUNT, and orders it so neighbours travel together. */
-function finish(all: Dot[], { rest = [0, 0], sway = 0.22, round = 0, solid = [] }: Options = {}): Shape {
+function finish(all: Dot[], { rest, sway, solid }: Options): Shape {
   const random = seeded(7);
   const turn = new Matrix4().makeRotationFromEuler(new Euler(rest[0], rest[1], 0));
   const bounds = new Box3();
@@ -111,11 +114,11 @@ function finish(all: Dot[], { rest = [0, 0], sway = 0.22, round = 0, solid = [] 
     normals.set(dot.slice(4), i * 4);
   });
 
-  const hull = solid.length ? mergeGeometries(solid.map((g) => g.toNonIndexed())) : undefined;
-  hull?.translate(-middle[0], -middle[1], -middle[2]).scale(scale, scale, scale);
+  const hull = mergeGeometries(solid.map((g) => (g.index ? g.toNonIndexed() : g)));
+  hull.translate(-middle[0], -middle[1], -middle[2]).scale(scale, scale, scale);
   return {
     dots: new BufferAttribute(dots, 4), normals: new BufferAttribute(normals, 4), shade: new BufferAttribute(shadeOf(dots, normals), 1),
-    rest, size, sway, round, solid: hull,
+    rest, size, sway, solid: hull,
   };
 }
 
@@ -129,7 +132,7 @@ function screen(w: number, h: number, step: number, at: (x: number, y: number) =
 }
 
 /** The six faces of a box. */
-function box(out: Dot[], [cx, cy, cz]: number[], [w, h, d]: number[], step: number, tag = PEARL) {
+function box(out: Dot[], [cx, cy, cz]: number[], [w, h, d]: number[], step: number, tag: number) {
   const s = step * 1.06;
   for (const side of [1, -1]) {
     screen(w, h, step, (x, y) => out.push([cx + x, cy + y, cz + (side * d) / 2, s, 0, 0, side, tag]));
@@ -261,11 +264,14 @@ function walk(loops: Loop[], gap: number, at: (x: number, y: number, nx: number,
 
 const compass = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)]);
 
-/** Gives a flat drawing thickness: an even line of beads around it, a layer inside that line, and walls behind it. */
+/**
+ * Gives a flat drawing thickness: an even line of beads around it, a layer inside that line, and walls behind it.
+ * Returns the body under them.
+ */
 function extrude(
   out: Dot[],
   picture: Picture,
-  { step, depth, back = step, isInk, tag = () => PEARL }: {
+  { step, depth, back = step, isInk, tag = () => INDIGO }: {
     step: number;
     depth: number;
     /** Step of the back, which is rarely seen and can do with fewer beads. */
@@ -299,13 +305,17 @@ function extrude(
   walk(loops, step, (x, y, nx, ny, k) => {
     for (let l = 0; l < layers; l++) out.push([x, y, ((l + (k % 2 ? 0.75 : 0.25)) / layers - 0.5) * depth, step, nx, ny, 0, tag(x, y)]);
   });
+
+  const drawing = new ShapePath();
+  for (const { path } of loops) path.forEach(([x, y], i) => (i ? i % 4 || drawing.lineTo(x, y) : drawing.moveTo(x, y)));
+  return new ExtrudeGeometry(drawing.toShapes(), { depth, bevelEnabled: false }).translate(0, 0, -depth / 2);
 }
 
 const isDark = (r: number, _g: number, _b: number, a: number) => a > 128 && r < 128;
 const isDrawn = (_r: number, _g: number, _b: number, a: number) => a > 128;
 
 /** Lettering, in the typeface of the site. */
-async function letters(text: string, w: number, h: number, px: number, step: number, depth: number, options: Options) {
+async function letters(text: string, w: number, h: number, px: number, step: number, depth: number, options: Omit<Options, 'solid'>) {
   await document.fonts.ready;
   const picture = raster(w, h, (c) => {
     c.font = `650 ${px}px ${getComputedStyle(document.body).fontFamily}`;
@@ -314,8 +324,8 @@ async function letters(text: string, w: number, h: number, px: number, step: num
     c.fillText(text, w / 2, h / 2);
   });
   const out: Dot[] = [];
-  extrude(out, picture, { step, depth, isInk: isDrawn });
-  return finish(out, options);
+  const solid = [extrude(out, picture, { step, depth, isInk: isDrawn })];
+  return finish(out, { ...options, solid });
 }
 
 const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
@@ -347,7 +357,7 @@ const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
         const p = at.clone().addScaledVector(side, r);
         // Outside a bend the rows are further apart, so the beads there are larger, and inside it smaller.
         const stretch = bend ? 1 - r * side.dot(bend) : 1;
-        out.push([p.x, p.y, p.z, step * 1.08 * Math.min(1.36, Math.max(0.72, stretch ** 0.7)), normal.x, normal.y, normal.z, PEARL]);
+        out.push([p.x, p.y, p.z, step * 1.08 * Math.min(1.36, Math.max(0.72, stretch ** 0.7)), normal.x, normal.y, normal.z, INDIGO]);
       }
     };
     for (let row = 0; row <= rows; row++) {
@@ -395,13 +405,13 @@ const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
     for (let k = 0; k < levels; k++) {
       const level = floor + (k / levels) ** 1.15 * (0.98 - floor);
       walk(outlines(2, 2, grain, (x, y) => known(x, y) > level), step, (x, y, nx, ny) => {
-        out.push([x, y, k * rise, step * 1.12, nx * 0.75, ny * 0.75, 0.66, read(x, y, 1) > 0.5 ? CORAL : PEARL]);
+        out.push([x, y, k * rise, step * 1.12, nx * 0.75, ny * 0.75, 0.66, read(x, y, 1) > 0.5 ? CORAL : INDIGO]);
       });
     }
     // Tops above the last line, and a square of beads for it all to stand on.
     for (let i = 0; i <= 80; i++) for (const side of [-1, 1]) {
       const along = (i / 80) * 2 - 1;
-      out.push([along, side, 0, step, 0, 0, 1, PEARL], [side, along, 0, step, 0, 0, 1, PEARL]);
+      out.push([along, side, 0, step, 0, 0, 1, INDIGO], [side, along, 0, step, 0, 0, 1, INDIGO]);
     }
     const ground = new PlaneGeometry(2, 2, 110, 110);
     const at = ground.getAttribute('position');
@@ -412,7 +422,7 @@ const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
     return finish(out, { rest: [-0.98, 0.22], sway: 0.16, solid: [ground] });
   },
 
-  /** Candles, pearl for a rise and indigo for a fall, with a string of coral beads for the moving average. */
+  /** Candles, indigo for a rise and lilac for a fall, with a string of coral beads for the moving average. */
   candles() {
     const out: Dot[] = [];
     const solid: BufferGeometry[] = [];
@@ -426,7 +436,7 @@ const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
       closes.push(price);
       const x = (i - (moves.length - 1) / 2) * gap;
       const size = [0.13, high - low, 0.13];
-      const tag = move > 0 ? PEARL : INDIGO;
+      const tag = move > 0 ? INDIGO : LILAC;
       box(out, [x, (low + high) / 2, 0], size, step, tag);
       solid.push(block([x, (low + high) / 2, 0], size));
       const [down, up] = [0.07 + (i % 3) * 0.03, 0.08 + ((i + 1) % 3) * 0.035];
@@ -460,12 +470,9 @@ const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
       c.roundRect(146, 146, 108, 108, 14);
       c.fill();
     });
-    extrude(out, frame, { step, depth: 120, isInk: isDrawn });
-    extrude(out, core, { step, depth: 108, isInk: isDrawn, tag: () => CORAL });
     const solid = [
-      block([0, 160, 0], [300, 72, 120], 8), block([0, -160, 0], [300, 72, 120], 8),
-      block([160, 0, 0], [72, 300, 120], 8), block([-160, 0, 0], [72, 300, 120], 8),
-      block([0, 0, 0], [108, 108, 108], 10),
+      extrude(out, frame, { step, depth: 120, isInk: isDrawn }),
+      extrude(out, core, { step, depth: 108, isInk: isDrawn, tag: () => CORAL }),
     ];
     return finish(out, { rest: [0.3, -0.58], sway: 0.3, solid });
   },
@@ -479,8 +486,8 @@ const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
       c.fill();
     });
     const out: Dot[] = [];
-    extrude(out, picture, { step: 6.6, depth: 56, back: 11, isInk: isDark, tag: (x, y) => (Math.hypot(Math.min(0, x - 97), y + 60) < 54 ? CORAL : PEARL) });
-    return finish(out, { rest: [0.14, -0.5], sway: 0.3 });
+    const solid = [extrude(out, picture, { step: 6.6, depth: 56, back: 11, isInk: isDark, tag: (x, y) => (Math.hypot(Math.min(0, x - 97), y + 60) < 54 ? CORAL : INDIGO) })];
+    return finish(out, { rest: [0.14, -0.5], sway: 0.3, solid });
   },
 
   /** Three sheets of paper. The one in front has a letterhead, a table and a total. */
@@ -507,42 +514,19 @@ const make: Record<ShapeName, () => Shape | Promise<Shape>> = {
       screen(w, h, step, (x, y) => {
         const i = (Math.min(h - 1, Math.round(h / 2 - y)) * w + Math.min(w - 1, Math.round(x + w / 2))) * 4;
         const inked = !k && data[i + 3] > 128;
-        out.push([x + ox, y + oy, oz + (inked ? 9 : 0), step * 1.04, 0, 0, 1, !inked ? PEARL : data[i] > 128 ? CORAL : DARK]);
+        out.push([x + ox, y + oy, oz + (inked ? 9 : 0), step * 1.04, 0, 0, 1, !inked ? LILAC : data[i] > 128 ? CORAL : INDIGO]);
       });
       // The edge of the paper, three beads thick.
       for (const back of [0, 1, 2]) {
         const z = oz - back * step * 0.87;
         for (const side of [1, -1]) {
-          for (let x = -w / 2; x <= w / 2; x += step) out.push([x + ox, (side * h) / 2 + oy, z, step * 1.04, 0, side * 0.9, 0.44, PEARL]);
-          for (let y = -h / 2; y <= h / 2; y += step) out.push([(side * w) / 2 + ox, y + oy, z, step * 1.04, side * 0.9, 0, 0.44, PEARL]);
+          for (let x = -w / 2; x <= w / 2; x += step) out.push([x + ox, (side * h) / 2 + oy, z, step * 1.04, 0, side * 0.9, 0.44, LILAC]);
+          for (let y = -h / 2; y <= h / 2; y += step) out.push([(side * w) / 2 + ox, y + oy, z, step * 1.04, side * 0.9, 0, 0.44, LILAC]);
         }
       }
       solid.push(block([ox, oy, oz - step], [w - 8, h - 8, step * 1.4], 0));
     }
     return finish(out, { rest: [0.1, -0.5], sway: 0.2, solid });
-  },
-
-  /** A globe cut into one band per skill group, each as thick as the group is large. The tens of a tag are its band. */
-  sphere() {
-    const out: Dot[] = [];
-    const step = 0.0375;
-    const total = toolkit.reduce((n, g) => n + g.skills.length, 0);
-    const edges = toolkit.reduce((list, g) => [...list, list[list.length - 1] + g.skills.length / total], [0]);
-    const rows = Math.round(Math.PI / (step * 0.866));
-    for (let r = 0; r < rows; r++) {
-      const polar = ((r + 0.5) / rows) * Math.PI;
-      const down = (1 - Math.cos(polar)) / 2;
-      const band = edges.findIndex((edge) => edge > down);
-      if (edges.some((edge) => edge > 0 && edge < 1 && Math.abs(edge - down) < 0.013)) continue;
-      const count = Math.max(1, Math.round((2 * Math.PI * Math.sin(polar)) / step));
-      for (let k = 0; k < count; k++) {
-        const angle = ((k + (r % 2) / 2) / count) * Math.PI * 2;
-        const n = [Math.sin(polar) * Math.cos(angle), Math.cos(polar), Math.sin(polar) * Math.sin(angle)];
-        out.push([n[0], n[1], n[2], step * 1.04, n[0], n[1], n[2], band * 10 + PEARL]);
-      }
-    }
-    // The core keeps the gaps between the bands even: without it, the far side shows through them.
-    return finish(out, { rest: [0.32, 0], sway: 0, round: 0.12, solid: [new SphereGeometry(0.97, 64, 40)] });
   },
 
   at: () => letters('@', 520, 560, 500, 7.6, 86, { rest: [0.06, -0.42], sway: 0.3 }),
@@ -562,10 +546,5 @@ export function shape(name: ShapeName): Shape | undefined {
   return ready.get(name);
 }
 
-const idle = (run: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 1500 }) : setTimeout(run, 80));
-
-/** Builds shapes one by one in spare moments, so that scrolling never has to wait for them. */
-export function prepare(names: ShapeName[]) {
-  const name = names.find((n) => !waiting.has(n));
-  if (name) idle(() => { shape(name); prepare(names); });
-}
+/** Builds shapes before they are needed, while nothing moves. */
+export const prepare = (names: ShapeName[]) => names.forEach((name) => atRest(() => shape(name)));

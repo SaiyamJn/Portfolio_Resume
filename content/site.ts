@@ -20,9 +20,9 @@ export const social = {
   alt: 'Saiyam N Bothra. I build AI agents and full-stack products. I design them, too.',
 };
 
-export type ShapeName = 'loop' | 'films' | 'candles' | 'hollow' | 'wallet' | 'invoice' | 'sphere' | 'at' | 'lost';
+export type ShapeName = 'loop' | 'films' | 'candles' | 'hollow' | 'wallet' | 'invoice' | 'at' | 'lost';
 
-export type Shot = { src: string; alt: string; caption: string; phone?: boolean };
+type Shot = { src: string; alt: string; caption: string; phone?: boolean };
 
 export type Project = {
   slug: string;
@@ -108,7 +108,7 @@ export const projects: Project[] = [
     year: '2025',
     role: 'Team lead, three people',
     shape: 'candles',
-    shapeAlt: 'A candlestick chart built from beads: pearl candles for a rise, indigo for a fall, and a coral string for the moving average.',
+    shapeAlt: 'A candlestick chart built from beads: indigo candles for a rise, lilac for a fall, and a coral string for the moving average.',
     shapeNote: 'Candles, and the moving average they leave behind.',
     cover: ['fra-landing.webp'],
     points: [
@@ -146,7 +146,7 @@ export const projects: Project[] = [
     year: '2026',
     role: 'Solo project',
     shape: 'hollow',
-    shapeAlt: 'The Hollow logo in three dimensions: a square frame of pearl beads with a coral cube floating in its centre.',
+    shapeAlt: 'The Hollow logo in three dimensions: a square frame of indigo beads with a coral cube floating in its centre.',
     shapeNote: 'The Hollow logo: a frame, and the core it protects.',
     cover: ['hollow-home.webp'],
     points: [
@@ -340,9 +340,9 @@ export const recognition: { title: string; what: string; status: string; year: s
 ];
 
 /** A certificate or a poster. */
+/** Each `file` is a pair in content/images, under certificates or posters: file.webp is small, file-large.webp is for the viewer. */
 export type Piece = { file: string; title: string; from: string; date?: string };
 
-/** Each `file` is a pair in content/images/certificates: file.webp for the wall and file-large.webp for reading. */
 export const certificates: Piece[] = [
   { file: 'ncdte', title: 'Best paper presentation', from: 'NCDTE, RV Institute of Technology and Management', date: 'May 2024' },
   { file: 'machining-paper', title: 'Publication: surface roughness', from: 'HBRP Publication', date: 'October 2026' },
@@ -359,7 +359,7 @@ export const certificates: Piece[] = [
 ];
 
 /** Courses without a certificate to show. */
-export const courses = 'Also completed in 2025: a Web Development Bootcamp, and A–Z Machine Learning in Python and R on Udemy.';
+export const courses = 'Also completed in 2025: a Web Development Bootcamp, and A‑Z Machine Learning in Python and R on Udemy.';
 
 /** Each `file` is a picture in content/images. */
 export const posters: Piece[] = [

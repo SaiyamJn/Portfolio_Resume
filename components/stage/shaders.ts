@@ -2,14 +2,13 @@
 export const TRAIL = 12;
 /** How far around the pointer beads make way, in square pixels. */
 const REACH = '5200.0';
-/** How many materials a shape may use, see `looks` in engine.ts. */
-export const INKS = 4;
+/** How many materials there are, see `inks` in engine.ts. */
+const INKS = 3;
 
 export const vertex = /* glsl */ `
 #define PI 3.14159265
 uniform float uMorph, uShow, uTime, uPixels, uFocal, uBurst;
 uniform vec3 uInks[${INKS}];
-uniform float uBands[8];
 uniform vec3 uTrail[${TRAIL}];
 attribute vec4 aDotsA, aDotsB, aNormalsA, aNormalsB;
 attribute float aShadeA, aShadeB, aSeed;
@@ -21,10 +20,7 @@ void main() {
   float m = smoothstep(aSeed * 0.45, aSeed * 0.45 + 0.55, uMorph);
   float fly = sin(m * PI);
 
-  // A band that is chosen stands out from the body, and turns coral.
-  float on = mix(uBands[int(aNormalsA.w * 0.1 + 0.01)], uBands[int(aNormalsB.w * 0.1 + 0.01)], m);
   vec3 p = mix(aDotsA.xyz, aDotsB.xyz, m);
-  p *= vec3(1.0 + 0.1 * on, 1.0, 1.0 + 0.1 * on);
 
   vec3 q = p * 2.4 + aSeed * 1.6;
   vec3 drift = vec3(
@@ -56,8 +52,7 @@ void main() {
   // In the air a bead has no neighbours to shade it.
   float loose = max(fly, min(1.0, uBurst * 1.5));
   vShade = mix(mix(aShadeA, aShadeB, m), 1.0, loose);
-  vInk = mix(uInks[int(mod(aNormalsA.w, 10.0))], uInks[int(mod(aNormalsB.w, 10.0))], m);
-  vInk = mix(vInk, uInks[1], on);
+  vInk = mix(uInks[int(aNormalsA.w)], uInks[int(aNormalsB.w)], m);
   vView = view.xyz;
 
   float size = mix(aDotsA.w, aDotsB.w, m) * (1.0 - loose * 0.35) * uShow;
@@ -102,6 +97,8 @@ void main() {
 
   gl_FragColor = vec4(colour, alpha);
   #include <colorspace_fragment>
+  // The canvas is clear, so what is half covered has to be half as bright.
+  gl_FragColor.rgb *= alpha;
 }
 `;
 
@@ -128,31 +125,7 @@ void main() {
   }
   gl_FragColor = vec4(uCore, uFilled * (1.0 - smoothstep(0.03, 0.12, near)));
   #include <colorspace_fragment>
-}
-`,
-};
-
-/** The wall behind the sculpture: a pool of light where the lamp points, dithered so that the dark shows no rings. */
-export const wall = {
-  vertex: /* glsl */ `
-varying vec2 vAt;
-void main() {
-  vAt = position.xy;
-  gl_Position = vec4(position.xy, 1.0, 1.0);
-}
-`,
-  fragment: /* glsl */ `
-uniform vec4 uPool;
-uniform vec3 uNear, uFar;
-uniform vec2 uSize;
-varying vec2 vAt;
-void main() {
-  vec2 d = (vAt * uSize * 0.5 - uPool.xy) / uPool.zw;
-  float light = exp(-dot(d, d) * 1.6);
-  gl_FragColor = vec4(mix(uFar, uNear, light), 1.0);
-  #include <colorspace_fragment>
-  float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-  gl_FragColor.rgb += (noise - 0.5) / 255.0;
+  gl_FragColor.rgb *= gl_FragColor.a;
 }
 `,
 };

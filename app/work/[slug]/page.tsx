@@ -3,10 +3,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { picture } from '@/components/Cover';
-import { Heading } from '@/components/Heading';
+import { Section } from '@/components/Section';
 import s from '@/components/sections.module.css';
+import { Footer } from '@/components/sections';
 import { Stage } from '@/components/stage/Stage';
-import { fit, Words } from '@/components/Words';
+import { Words } from '@/components/Words';
 import { projects, social } from '@/content/site';
 import c from './case.module.css';
 
@@ -41,12 +42,12 @@ export default async function Case({ params }: Props) {
   const p = projects[index];
   const next = projects[(index + 1) % projects.length];
   const shots = await Promise.all(p.shots.map(async (shot) => ({ ...shot, image: await picture(shot.src) })));
-  /** Phone screens are shown together, and windows start with one across the whole panel. */
+  /** Phone screens are shown together, and of the windows only the first one. */
   const first = shots[0].phone ? shots.length : 1;
 
   // Every picture in a row ends up the same height, whatever its shape.
-  const gallery = (row: typeof shots) => (
-    <ul className={c.gallery} data-phone={row[0].phone}>
+  const pictures = (row: typeof shots) => (
+    <ul className={c.pictures} data-phone={row[0].phone}>
       {row.map(({ src, alt, caption, image }) => (
         <li key={src} style={{ flexGrow: image.width / image.height }}>
           <figure>
@@ -59,94 +60,81 @@ export default async function Case({ params }: Props) {
   );
 
   return (
-    <main id="content">
-      <section className={s.hero} data-ground="plum">
-        <h1 className={s.name} style={fit(p.name)} data-reveal="words" data-state="in"><Words>{p.name}</Words></h1>
-        <Stage shape={p.shape} alt={p.shapeAlt} className={s.heroSeat} />
-        <p className={`${s.lead} ${c.lead}`}>{p.line}</p>
-        <div className={s.now}>
-          <dl className={c.facts}>
-            <div><dt>Role</dt><dd>{p.role}</dd></div>
-            <div><dt>Year</dt><dd>{p.year}</dd></div>
-          </dl>
-          {p.links.length > 0 && (
-            <div className="actions">
-              {p.links.map(({ label, href }, i) => (
-                <a key={href} className={i ? 'link' : 'button'} href={href} target="_blank" rel="noopener">{label}</a>
-              ))}
+    <>
+      <main id="content">
+        <section className={s.hero}>
+          <div className={s.words}>
+            <h1 data-reveal="words" data-state="in"><Words>{p.name}</Words></h1>
+            <p className={s.lead}>{p.line}</p>
+            {p.links.length > 0 && (
+              <div className="actions">
+                {p.links.map(({ label, href }, i) => (
+                  <a key={href} className={i ? 'link' : 'button'} href={href} target="_blank" rel="noopener">{label}</a>
+                ))}
+              </div>
+            )}
+          </div>
+          <figure className={s.figure}>
+            <Stage shape={p.shape} alt={p.shapeAlt} className={s.seat} />
+            <figcaption>{p.shapeNote}</figcaption>
+          </figure>
+        </section>
+
+        <Section title="What it does" note={<p>{p.role}, {p.year}</p>}>
+          <p className={s.statement} data-reveal="">{p.summary}</p>
+          {pictures(shots.slice(0, first))}
+          <ul className={`beads ${c.points}`} data-reveal="">
+            {p.points.map((point) => <li key={point}>{point}</li>)}
+          </ul>
+          <dl className={s.table}><div data-reveal=""><dt>Built with</dt><dd>{p.stack.join(', ')}</dd></div></dl>
+        </Section>
+
+        {p.share && p.figures && (
+          <Section title="How well it works" note={<p>{p.figuresNote}</p>}>
+            <p className={s.statement} data-reveal="">{p.share.question}</p>
+            <div className={c.results}>
+              {p.share.results.map((r) => <Hundred key={r.label} {...r} />)}
+              <dl className={c.figures}>
+                {p.figures.map(({ value, label }) => (
+                  <div key={value} data-reveal=""><dt>{value}</dt><dd>{label}</dd></div>
+                ))}
+              </dl>
             </div>
-          )}
-        </div>
-      </section>
+          </Section>
+        )}
 
-      <section data-ground="paper">
-        <Heading title="What it does"><p>{p.summary}</p></Heading>
-        {gallery(shots.slice(0, first))}
-        <ul className={c.points}>
-          {p.points.map((point) => <li key={point} data-reveal="">{point}</li>)}
-        </ul>
-        <dl className={c.stack} data-reveal="">
-          <dt>Built with</dt>
-          <dd>{p.stack.join(', ')}</dd>
-        </dl>
-      </section>
+        <Section title="What I did" note={p.credits && <p>{p.credits}</p>}>
+          <ul className={s.table}>
+            {p.mine.map((line) => <li key={line} data-reveal="">{line}</li>)}
+          </ul>
+        </Section>
 
-      {p.share && p.figures && (
-        <section data-ground="lilac">
-          <Heading title="How well it works"><p>{p.share.question}</p></Heading>
-          <div className={c.results}>
-            {p.share.results.map((r) => <Hundred key={r.label} {...r} />)}
-            <dl className={c.figures}>
-              {p.figures.map(({ value, label }) => (
-                <div key={value} data-reveal=""><dt>{value}</dt><dd>{label}</dd></div>
-              ))}
-            </dl>
-          </div>
-          <p className={c.method} data-reveal="">{p.figuresNote}</p>
-        </section>
-      )}
+        <Section title="How it fits together">
+          <ol className={c.system}>
+            {p.system.map(({ tier, nodes }) => (
+              <li key={tier} data-reveal="">
+                <h3>{tier}</h3>
+                <ul>
+                  {nodes.map(([name, does]) => <li key={name}><strong>{name}</strong>{does}</li>)}
+                </ul>
+              </li>
+            ))}
+          </ol>
+        </Section>
 
-      <section data-ground="paper">
-        <Heading title="What I did">{p.credits && <p>{p.credits}</p>}</Heading>
-        <ul className={c.mine}>
-          {p.mine.map((line) => <li key={line} data-reveal="">{line}</li>)}
-        </ul>
-      </section>
+        {shots.length > first && (
+          <Section title="A closer look" note={p.shotsNote && <p>{p.shotsNote}</p>}>
+            {pictures(shots.slice(first))}
+          </Section>
+        )}
 
-      <section data-ground="plum">
-        <Heading title="How it fits together" />
-        <ol className={c.system}>
-          {p.system.map(({ tier, nodes }) => (
-            <li key={tier} data-reveal="">
-              <h3>{tier}</h3>
-              <ul>
-                {nodes.map(([name, does]) => <li key={name}><strong>{name}</strong>{does}</li>)}
-              </ul>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {shots.length > first && (
-        <section data-ground="paper">
-          <Heading title="A closer look">{p.shotsNote && <p>{p.shotsNote}</p>}</Heading>
-          {gallery(shots.slice(first))}
-        </section>
-      )}
-
-      <section className={`${s.hero} ${c.next}`} data-ground="indigo">
-        <h2 className={s.name} style={fit(next.name)} data-reveal="words">
-          <Link href={`/work/${next.slug}`}><span className="visually-hidden">Next project: </span><Words>{next.name}</Words></Link>
-        </h2>
-        <Stage shape={next.shape} look="indigo" alt={next.shapeAlt} className={s.heroSeat} />
-        <p className={`${s.lead} ${c.lead}`} data-reveal="">{next.line}</p>
-        <div className={s.now} data-reveal="">
-          <div className="actions">
-            <Link className="button" href={`/work/${next.slug}`} aria-hidden="true" tabIndex={-1}>Next project</Link>
-            <Link className="link" href="/#work">All projects</Link>
-          </div>
-        </div>
-      </section>
-    </main>
+        <Section title="Next project">
+          <Link className={c.next} href={`/work/${next.slug}`} data-reveal="">
+            <strong>{next.name}</strong> <span>{next.line}</span>
+          </Link>
+        </Section>
+      </main>
+      <Footer />
+    </>
   );
 }

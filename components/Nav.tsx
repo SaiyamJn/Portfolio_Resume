@@ -7,18 +7,7 @@ import { person } from '@/content/site';
 import { Mark } from './Mark';
 import styles from './nav.module.css';
 
-const sections = [
-  ['work', 'Work'],
-  ['about', 'About'],
-  ['experience', 'Experience'],
-  ['skills', 'Skills'],
-  ['recognition', 'Recognition'],
-  ['design', 'Design'],
-  ['contact', 'Contact'],
-];
-
-/** Sections that count as part of another one in the bar. */
-const within: Record<string, string> = { certificates: 'recognition' };
+const sections = [['work', 'Work'], ['about', 'About'], ['experience', 'Experience'], ['design', 'Design'], ['contact', 'Contact']];
 
 const resume = `${process.env.NEXT_PUBLIC_BASE_PATH}${person.resume}`;
 
@@ -28,7 +17,7 @@ export function Nav() {
   const [state, setState] = useState<'top' | 'shown' | 'hidden'>('top');
   const menu = useRef<HTMLDialogElement>(null);
 
-  // Part of the first panel at the top. Further down it makes room, and comes back as soon as you scroll up.
+  // Further down it makes room, and comes back as soon as you scroll up.
   useEffect(() => {
     let last = scrollY;
     const onScroll = () => {
@@ -46,7 +35,7 @@ export function Nav() {
     setActive('');
     if (!home) return;
     const middle = new IntersectionObserver(
-      (entries) => entries.forEach(({ isIntersecting, target: { id } }) => isIntersecting && setActive(within[id] ?? id)),
+      (entries) => entries.forEach(({ isIntersecting, target }) => isIntersecting && setActive(target.id)),
       { rootMargin: '-50% 0px -50% 0px' },
     );
     document.querySelectorAll('main > section').forEach((section) => middle.observe(section));
@@ -65,15 +54,18 @@ export function Nav() {
     ));
 
   return (
-    <header className={styles.bar} data-ground="plum" data-state={state}>
-      <Link href="/" className={styles.home} aria-label={`${person.name}, home`}><Mark /><span>{person.name}</span></Link>
-      <nav aria-label="Main">
-        <ul className={styles.links}>{links()}</ul>
-      </nav>
-      <a className={styles.resume} href={resume} target="_blank" rel="noopener">Résumé</a>
-      <button className={styles.open} onClick={() => menu.current?.showModal()} aria-haspopup="dialog">Menu</button>
-      <dialog ref={menu} className={styles.menu} data-ground="indigo" aria-label="Menu" data-lenis-prevent>
-        <button className={styles.close} onClick={() => menu.current?.close()}>Close</button>
+    <header className={styles.bar} data-state={state}>
+      <div>
+        {/* The home page opens with the name, so there the bar waits with it. */}
+        <Link href="/" className={styles.home} data-quiet={(home && state === 'top') || undefined}><Mark /><span>{person.name}</span></Link>
+        <nav aria-label="Main">
+          <ul className={styles.links}>{links()}</ul>
+        </nav>
+        <a className={`pill ${styles.resume}`} href={resume} target="_blank" rel="noopener">Résumé</a>
+        <button className={`pill ${styles.open}`} onClick={() => menu.current?.showModal()} aria-haspopup="dialog">Menu</button>
+      </div>
+      <dialog ref={menu} className={styles.menu} aria-label="Menu" data-lenis-prevent>
+        <button className={`pill ${styles.close}`} onClick={() => menu.current?.close()}>Close</button>
         <ul>
           {links(() => menu.current?.close())}
           <li><a href={resume} target="_blank" rel="noopener">Résumé</a></li>

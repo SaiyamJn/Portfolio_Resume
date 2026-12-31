@@ -3,80 +3,74 @@
 import Link from 'next/link';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { projects } from '@/content/site';
-import { Heading } from './Heading';
+import s from './sections.module.css';
 import { Stage } from './stage/Stage';
+import { Words } from './Words';
 import w from './work.module.css';
 
-/**
- * A stage that stays, and five projects that pass by it. The beads build whatever is in the middle of the window.
- * On a narrow screen the stage does not stay, so there it goes through the projects by itself.
- */
+/** Five projects on one tile. The name under the pointer decides which, and the beads build something for it. */
 export function Work({ covers }: { covers: ReactNode[] }) {
   const [at, setAt] = useState(0);
-  const list = useRef<HTMLDivElement>(null);
+  const [picked, setPicked] = useState(false);
+  const tile = useRef<HTMLDivElement>(null);
+  /** A finger has no hover: the first tap shows a project, and the second one opens it. */
+  const first = useRef(false);
   const project = projects[at];
 
+  // Goes through the projects by itself while it is in view, until the reader picks one.
   useEffect(() => {
-    const wide = matchMedia('(min-width: 900px)');
-    let stop = () => {};
-    const start = () => {
-      stop();
-      if (!wide.matches) {
-        const turn = setInterval(() => setAt((i) => (i + 1) % projects.length), 4200);
-        stop = () => clearInterval(turn);
-        return;
-      }
-      const middle = new IntersectionObserver(
-        (entries) => entries.forEach(({ isIntersecting, target }) => isIntersecting && setAt([...list.current!.children].indexOf(target))),
-        { rootMargin: '-50% 0px -50% 0px' },
-      );
-      for (const article of list.current!.children) middle.observe(article);
-      stop = () => middle.disconnect();
-    };
-    start();
-    wide.addEventListener('change', start);
+    if (picked || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let turn = 0;
+    const sight = new IntersectionObserver(([{ isIntersecting }]) => {
+      clearInterval(turn);
+      if (isIntersecting) turn = window.setInterval(() => setAt((i) => (i + 1) % projects.length), 4500);
+    }, { threshold: 0.6 });
+    sight.observe(tile.current!);
     return () => {
-      stop();
-      wide.removeEventListener('change', start);
+      clearInterval(turn);
+      sight.disconnect();
     };
-  }, []);
+  }, [picked]);
+
+  const pick = (i: number) => {
+    setAt(i);
+    setPicked(true);
+  };
 
   return (
-    <section id="work" className={w.work}>
-      <div className={w.stage} data-ground="plum">
-        <Heading title="Selected work" />
-        <Stage shape={project.shape} soon={projects.map((p) => p.shape)} alt={project.shapeAlt} className={w.seat} />
-        <nav className={w.index} aria-label="Projects">
-          <ol>
-            {projects.map(({ slug, name }, i) => (
-              <li key={slug}><a href={`#${slug}`} aria-current={i === at ? 'true' : undefined}>{name}</a></li>
-            ))}
-          </ol>
-        </nav>
-        <p key={project.slug} className={w.note}>{project.shapeNote}</p>
-      </div>
-      <div ref={list} className={w.list} data-ground="paper">
-        {projects.map((p, i) => (
-          <article key={p.slug} id={p.slug} className={w.project}>
-            <Link href={`/work/${p.slug}`} className={w.coverLink} aria-hidden="true" tabIndex={-1} data-reveal="open">{covers[i]}</Link>
-            <h3 className={w.name} data-reveal="">{p.name}</h3>
-            <p className={w.line} data-reveal="">{p.line}</p>
-            <ul className={`beads ${w.points}`} data-reveal="">
-              {p.points.map((point) => <li key={point}>{point}</li>)}
-            </ul>
-            <dl className={w.facts} data-reveal="">
-              <div><dt>Role</dt><dd>{p.role}</dd></div>
-              <div><dt>Year</dt><dd>{p.year}</dd></div>
-              <div><dt>Built with</dt><dd>{p.stack.slice(0, 6).join(', ')}</dd></div>
-            </dl>
-            <div className="actions" data-reveal="">
-              <Link className="button" href={`/work/${p.slug}`} aria-label={`Case study: ${p.name}`}>Case study</Link>
-              {p.links.map(({ label, href }) => (
-                <a key={href} className="link" href={href} target="_blank" rel="noopener" aria-label={`${label}: ${p.name}`}>{label}</a>
-              ))}
-            </div>
-          </article>
+    <section id="work" className={`${s.section} ${w.work}`}>
+      <h2 data-reveal="words"><Words>Selected work</Words></h2>
+      <ol className={`${s.names} ${w.list}`} data-reveal="">
+        {projects.map(({ slug, name, line }, i) => (
+          <li key={slug}>
+            <Link
+              href={`/work/${slug}`}
+              data-on={i === at || undefined}
+              onPointerMove={(e) => e.pointerType === 'mouse' && pick(i)}
+              onPointerDown={(e) => (first.current = e.pointerType !== 'mouse' && i !== at)}
+              onFocus={() => pick(i)}
+              onClick={(e) => {
+                if (first.current) e.preventDefault();
+                first.current = false;
+              }}
+            >
+              {name}<span className="visually-hidden">. {line}</span>
+            </Link>
+          </li>
         ))}
+      </ol>
+      <div className={w.now} aria-hidden="true" data-reveal="">
+        <div key={project.slug}>
+          <p className={w.line}>{project.line}</p>
+          <p>{project.role}, {project.year}</p>
+        </div>
+        <Link className="link" href={`/work/${project.slug}`} tabIndex={-1}>Case study</Link>
+      </div>
+      <div className={w.show} data-reveal="">
+        <div ref={tile} className={w.tile} aria-hidden="true" onPointerMove={(e) => e.pointerType === 'mouse' && setPicked(true)}>
+          {covers.map((cover, i) => <Link key={projects[i].slug} href={`/work/${projects[i].slug}`} tabIndex={-1} data-on={i === at || undefined}>{cover}</Link>)}
+        </div>
+        <Stage shape={project.shape} soon={projects.map((p) => p.shape)} alt={project.shapeAlt} className={w.seat} />
       </div>
     </section>
   );
