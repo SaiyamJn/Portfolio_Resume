@@ -1,15 +1,4 @@
-/* The wall. On a phone two in a row, all cut to one shape. On a wide screen whole, and every row as high as it needs. */
-.row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.75rem var(--gap);
-}
-
-.row + .row {
-  margin-top: 1.75rem;
-}
-
-.row a,
+.grid a,
 .fan a {
   display: block;
   text-decoration: none;
@@ -21,40 +10,52 @@
 }
 
 .text strong {
-  margin-top: 0.7rem;
+  margin-top: 0.9rem;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 
 .text span {
-  margin-top: 0.2rem;
+  margin-top: 0.15rem;
   color: var(--soft);
   font-size: var(--step--1);
-  line-height: 1.35;
+  line-height: 1.45;
 }
 
 .card {
-  --edge: 56px;
-  display: block;
   position: relative;
+  display: block;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--radius-small);
+  background: var(--tile);
 }
 
-.row .card {
-  transition: rotate 0.5s var(--out), scale 0.5s var(--out);
+/* ---------- Grid ----------
+   Every tile has the same size, and the picture on it is whole, whatever its shape. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.75rem, 3vw, 3rem) var(--gap);
 }
 
-.row img {
-  width: 100%;
-  aspect-ratio: 1.41;
-  object-fit: cover;
-  object-position: top;
+.grid .card {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
 }
 
-/* The fan. On a phone a strip to swipe through. */
+.grid img {
+  width: min(84cqw, 82cqh * var(--ratio));
+  border-radius: 3px;
+  box-shadow: 0 0.6rem 1.6rem rgb(24 14 30 / 0.16), 0 0 0 1px rgb(24 14 30 / 0.06);
+  transition: scale 0.7s var(--out);
+}
+
+/* ---------- Fan ----------
+   On a phone, a strip to swipe through. */
 .fan {
-  --tall: clamp(17rem, 56svh, 30rem);
+  --tall: clamp(19rem, 58svh, 30rem);
   display: flex;
   gap: 0.75rem;
   margin-inline: calc(-1 * var(--gutter));
@@ -72,7 +73,6 @@
 
 .fan .card {
   height: var(--tall);
-  border-radius: 14px;
 }
 
 .fan img {
@@ -82,40 +82,20 @@
   object-fit: cover;
 }
 
-@media (min-width: 900px) {
-  .row {
-    display: flex;
+@media (min-width: 700px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
 
-  .row + .row {
-    margin-top: clamp(0.75rem, 2.2svh, 1.75rem);
-  }
-
-  .row li {
-    flex: var(--ratio) 1 0;
-    min-width: 0;
-  }
-
-  .row img {
-    aspect-ratio: var(--ratio);
-  }
-
-  .row strong {
-    margin-top: 0.55rem;
-    font-size: var(--step--1);
-  }
-
-  /* Whole in the viewer. Here a narrow certificate would make its row too high for the window. */
-  .row .text span {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+@media (min-width: 1000px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   /* One poster is open and the others are strips of it. The first one, until another has the pointer or the focus. */
   .fan {
-    --tall: clamp(14rem, var(--room) - var(--step-5) - 7.5rem, 46rem);
+    --tall: clamp(22rem, 61svh, 44rem);
     margin-inline: 0;
     padding-inline: 0;
     overflow: visible;
@@ -138,13 +118,7 @@
     translate: -50%;
   }
 
-  .fan strong {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .fan .text span {
+  .fan .text > * {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -152,13 +126,8 @@
 }
 
 @media (hover: hover) {
-  .row a:hover .card {
-    rotate: -1.6deg;
+  .grid a:hover img {
     scale: 1.05;
-  }
-
-  .row li:nth-child(even) a:hover .card {
-    rotate: 1.6deg;
   }
 }
 
@@ -171,26 +140,15 @@
   margin: 0;
   padding: 1.25rem var(--gutter);
   border: 0;
-  background: var(--plum);
-  color: var(--blush);
-  --fg: var(--blush);
+  background: var(--bg);
+  color: var(--fg);
 }
 
 .viewer[open] {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  animation: unfold 0.55s var(--out);
-}
-
-@keyframes unfold {
-  from {
-    clip-path: inset(100% 0 0);
-  }
-
-  to {
-    clip-path: inset(0);
-  }
+  animation: appear 0.35s var(--out);
 }
 
 .bar {
@@ -202,13 +160,13 @@
 
 .bar p {
   flex: 1 1 16rem;
-  color: #c9b4c3;
+  color: var(--soft);
   font-size: var(--step--1);
 }
 
 .bar strong {
   display: block;
-  color: var(--blush);
+  color: var(--fg);
   font-size: var(--step-0);
   font-weight: 600;
 }
@@ -218,34 +176,47 @@
   padding: 0 1.15rem;
   border: 0;
   border-radius: 99px;
-  background: color-mix(in srgb, var(--blush) 14%, transparent);
+  background: var(--tile);
   font-size: var(--step--1);
   font-weight: 600;
   transition: background 0.2s, color 0.2s;
 }
 
 .bar button:last-child {
-  background: var(--amber);
-  color: var(--plum);
+  background: var(--fg);
+  color: var(--bg);
 }
 
 @media (hover: hover) {
   .bar button:hover {
-    background: var(--blush);
-    color: var(--plum);
+    background: var(--indigo);
+    color: var(--white);
   }
 }
 
 /* As large as fits. The small picture stands in until the large one is here. */
 .large {
-  --roll: 0.8s;
   overflow: hidden;
   width: min(100%, (100svh - 9rem) * var(--ratio));
   margin: auto;
   border-radius: 10px;
+  animation: grow 0.6s var(--out);
 }
 
 .large img {
   width: 100%;
   background-size: cover;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes grow {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
 }

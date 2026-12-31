@@ -1,14 +1,14 @@
-import { About, Certificates, Contact, Experience, Hero, Posters, Recognition, Work } from '@/components/sections';
-import { Toolkit } from '@/components/Toolkit';
+import { About, Certificates, Contact, Experience, Hero, Posters, Recognition, SelectedWork } from '@/components/sections';
+import { Skills } from '@/components/Skills';
 
 export default function Home() {
   return (
-    <main id="content" data-settle="">
+    <main id="content">
       <Hero />
-      <Work />
+      <SelectedWork />
       <About />
       <Experience />
-      <Toolkit />
+      <Skills />
       <Recognition />
       <Certificates />
       <Posters />

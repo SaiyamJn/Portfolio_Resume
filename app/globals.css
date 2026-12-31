@@ -1,124 +1,72 @@
 /* ---------- Colour ----------
-   Two neutrals and one accent for the page. The dots run from indigo through coral to amber, like the S on the first panel. */
+   Taken from the portrait: plum, indigo and a little coral. Everything else is a tint of the plum. */
 :root {
-  --plum: #24132a;
-  --blush: #fdf5f0;
-  --frame: #eeddd6;
-  --indigo: #5b3ff0;
-  --violet: #8f7bff;
-  --lilac: #cfc5ff;
-  --coral: #ff9673;
-  --vermilion: #ff4320;
-  --amber: #ffb21c;
+  --plum: #180e1e;
+  --indigo: #4b31e3;
+  --lilac: #cdc4ff;
+  --coral: #ff8a57;
+  --white: #fff;
+  --mist: #f1eef5;
+  --frame: #e5e0eb;
 }
 
 /* ---------- Grounds ----------
-   Every section names the ground of its panel, with data-ground.
-   --inks are the six colours its dots may use, in the order components/stage/shapes.ts counts them. */
-@property --bg { syntax: '<color>'; inherits: true; initial-value: #fdf5f0; }
-@property --fg { syntax: '<color>'; inherits: true; initial-value: #24132a; }
-
+   Every section names the ground of its panel, with data-ground. */
 :root,
-[data-ground='blush'] {
-  --bg: var(--blush);
-  --fg: var(--plum);
-  --soft: #6d5968;
+[data-ground='paper'] {
+  --bg: var(--white);
+  --fg: #1c1223;
+  --soft: #6a5f73;
+  --line: rgb(28 18 35 / 0.14);
+  --tile: var(--mist);
   --accent: var(--indigo);
-  --on-accent: #fff;
-  --fill: var(--plum);
-  --on-fill: var(--blush);
-  --inks: var(--plum) var(--indigo) var(--coral) var(--vermilion) var(--amber) var(--violet);
+  --bead: #8674ff;
+}
+
+[data-ground='lilac'] {
+  --bg: #ddd6fc;
+  --soft: #574c69;
+  --line: rgb(28 18 35 / 0.2);
+  --tile: rgb(255 255 255 / 0.5);
 }
 
 [data-ground='plum'] {
   --bg: var(--plum);
-  --fg: var(--blush);
-  --soft: #c9b4c9;
-  --accent: var(--amber);
-  --on-accent: var(--plum);
-  --fill: var(--blush);
-  --on-fill: var(--plum);
-  --inks: var(--ink-0) var(--ink-1) var(--ink-2) var(--ink-3) var(--ink-4) var(--ink-5);
-  --ink-0: var(--blush);
-  --ink-1: var(--violet);
-  --ink-2: var(--vermilion);
-  --ink-3: var(--coral);
-  --ink-4: var(--amber);
-  --ink-5: var(--lilac);
+  --fg: #f9f6fb;
+  --soft: #b6a9c0;
+  --line: rgb(249 246 251 / 0.17);
+  --tile: rgb(249 246 251 / 0.08);
+  --accent: var(--lilac);
+  --bead: var(--indigo);
 }
 
 [data-ground='indigo'] {
   --bg: var(--indigo);
-  --fg: #fff;
-  --soft: #dcd5ff;
-  --accent: var(--amber);
-  --on-accent: var(--plum);
-  --fill: #fff;
-  --on-fill: var(--plum);
-  --inks: var(--blush) var(--amber) var(--coral) var(--lilac) var(--plum) var(--vermilion);
-}
-
-/* ---------- Panels ----------
-   Every section is a panel of its own, with the frame showing all round it. The panel lies behind the canvas, and the
-   text in front of it. */
-main {
-  display: grid;
-  gap: var(--seam);
-  padding: var(--seam);
-}
-
-main > [data-ground] {
-  position: relative;
-  min-width: 0;
-  --head: calc(var(--nav) + min(0.75rem, 1svh));
-  --foot: clamp(1rem, 3.5svh, 2.75rem);
-  /* What a panel as high as the window leaves for its content. */
-  --room: calc(100svh - 2 * var(--seam) - var(--head) - var(--foot));
-  padding: var(--head) var(--gutter) var(--foot);
-  color: var(--fg);
-  /* A link to a panel shows it whole. The padding of the page is for what gets the focus, which the bar must not cover. */
-  scroll-margin-top: calc(var(--seam) - var(--nav));
-}
-
-main > [data-ground]::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: var(--radius);
-  background: var(--bg);
-}
-
-:where(main > [data-ground] > :not(dialog)) {
-  position: relative;
-  z-index: 1;
-}
-
-@media (min-width: 900px) {
-  main > [data-ground] {
-    min-height: calc(100svh - 2 * var(--seam));
-  }
+  --fg: var(--white);
+  --soft: #d9d2ff;
+  --line: rgb(255 255 255 / 0.26);
+  --tile: rgb(255 255 255 / 0.12);
+  --accent: var(--white);
+  --bead: var(--plum);
 }
 
 /* ---------- Type scale and space ----------
-   One family. Ratio grows from about 1.2 on a phone to 1.5 on a wide screen. */
+   One family. Ratio grows from about 1.2 on a phone to 1.4 on a wide screen. */
 :root {
   --step--1: clamp(0.8125rem, 0.79rem + 0.1vw, 0.9rem);
   --step-0: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
-  --step-1: clamp(1.1875rem, 1.1rem + 0.4vw, 1.4375rem);
-  --step-2: clamp(1.4375rem, 1.25rem + 0.85vw, 2.0625rem);
-  --step-3: clamp(1.75rem, 1.35rem + 1.75vw, 3rem);
-  --step-4: clamp(2.125rem, 1.45rem + 2.9vw, 4.25rem);
-  --step-5: clamp(2.625rem, 1.3rem + 5.2vw, 6.25rem);
+  --step-1: clamp(1.125rem, 1.06rem + 0.3vw, 1.375rem);
+  --step-2: clamp(1.375rem, 1.2rem + 0.75vw, 1.9375rem);
+  --step-3: clamp(1.75rem, 1.4rem + 1.5vw, 2.75rem);
+  --step-4: clamp(2.125rem, 1.5rem + 2.6vw, 4rem);
+  --step-5: clamp(2.625rem, 1.55rem + 4.3vw, 5.5rem);
 
-  --gutter: clamp(1.15rem, 3.6vw, 4.25rem);
+  --gutter: clamp(1.25rem, 4vw, 4.5rem);
   --gap: clamp(1rem, 2vw, 2rem);
   --seam: clamp(0.5rem, 0.8vw, 0.75rem);
-  --radius: clamp(1.25rem, 2.2vw, 2.25rem);
-  --nav: 4.25rem;
-  --edge: 112px;
-  /* Seven rows of dots that grow until they are one surface. */
-  --halftone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='112'%3E%3Ccircle cx='8' cy='7' r='1.77'/%3E%3Ccircle cx='0' cy='21' r='2.87'/%3E%3Ccircle cx='16' cy='21' r='2.87'/%3E%3Ccircle cx='8' cy='35' r='4.04'/%3E%3Ccircle cx='0' cy='49' r='5.24'/%3E%3Ccircle cx='16' cy='49' r='5.24'/%3E%3Ccircle cx='8' cy='63' r='6.48'/%3E%3Ccircle cx='0' cy='77' r='7.74'/%3E%3Ccircle cx='16' cy='77' r='7.74'/%3E%3Ccircle cx='8' cy='91' r='9.02'/%3E%3Ccircle cx='0' cy='105' r='10.32'/%3E%3Ccircle cx='16' cy='105' r='10.32'/%3E%3C/svg%3E");
+  --radius: clamp(1.25rem, 2vw, 2rem);
+  --radius-small: clamp(0.75rem, 1.1vw, 1.125rem);
+  --nav: clamp(4rem, 5vw, 4.75rem);
   --out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -134,7 +82,8 @@ html {
   font-size: clamp(100%, 0.4vw + 0.64rem, 131%);
   background: var(--frame);
   color: var(--fg);
-  scroll-padding-top: var(--nav);
+  /* The scrollbar is a part of the frame. */
+  scrollbar-color: #877993 var(--frame);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -151,15 +100,11 @@ h1,
 h2,
 h3 {
   margin: 0;
-  font-stretch: 116%;
-  font-weight: 600;
+  font-stretch: 112%;
+  font-weight: 560;
   letter-spacing: -0.035em;
-  line-height: 1;
+  line-height: 1.02;
   text-wrap: balance;
-}
-
-h2 {
-  font-size: var(--step-5);
 }
 
 p,
@@ -177,7 +122,8 @@ ol {
   list-style: none;
 }
 
-p {
+p,
+li {
   text-wrap: pretty;
 }
 
@@ -191,16 +137,18 @@ a {
   color: inherit;
 }
 
-/* The page under an open dialog holds still, and keeps the room for its scrollbar, so nothing moves sideways. */
-html:has(dialog[open]) {
-  overflow: hidden;
-  scrollbar-gutter: stable;
-}
-
 button {
   font: inherit;
   color: inherit;
   cursor: pointer;
+}
+
+/* The page under an open dialog holds still, and keeps the room for its scrollbar, so nothing moves sideways. That room
+   takes the colour of the root, which has to be the one of the dialog. */
+html:has(dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  background: var(--plum);
 }
 
 :focus-visible {
@@ -214,20 +162,29 @@ button {
 }
 
 ::selection {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--indigo);
+  color: var(--white);
 }
 
-[data-shape]:not([data-shape='none']) {
-  cursor: grab;
-  touch-action: pan-y;
-  user-select: none;
-  -webkit-user-select: none;
+/* ---------- Panels ----------
+   Every section is a panel of its own on the frame, with the same margins inside. */
+main {
+  display: grid;
+  gap: var(--seam);
+  padding: var(--seam);
 }
 
-[data-turning] * {
-  cursor: grabbing !important;
-  user-select: none;
+:where(main > [data-ground]) {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  overflow: clip;
+  min-width: 0;
+  padding: clamp(4rem, 7vw, 7rem) var(--gutter);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  scroll-margin-top: var(--seam);
 }
 
 /* ---------- Shared pieces ---------- */
@@ -246,68 +203,55 @@ button {
   transform: none;
 }
 
-/* A rule made of dots, like everything else here. */
-.dotted {
-  overflow: hidden;
-}
-
-.dotted::before {
-  content: '';
-  display: block;
-  height: 100%;
-  background: radial-gradient(circle at 1.25px 1.25px, var(--fg) 1.1px, transparent 1.45px) 0 0 / 8px 3px repeat-x;
-}
-
-/* The dot in the button grows until it fills it. */
+/* The bead in the button grows until it fills it. */
 .button {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   display: inline-flex;
   align-items: center;
-  gap: 0.8em;
+  gap: 0.75em;
   min-height: 3.25rem;
-  padding: 0 1.6rem 0 1.4rem;
+  padding: 0 1.45rem 0 1.2rem;
   border: 0;
   border-radius: 99px;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--fg);
+  color: var(--bg);
   font-size: var(--step-0);
   font-weight: 600;
   text-decoration: none;
   transition: color 0.35s var(--out);
 }
 
-.button::before {
+.button::before,
+.button::after {
   content: '';
-  width: 0.5em;
-  height: 0.5em;
+  width: 0.55em;
+  height: 0.55em;
   border-radius: 50%;
-  background: currentColor;
+  background: var(--bead);
+}
+
+.button::before {
+  flex: none;
 }
 
 .button::after {
-  content: '';
   position: absolute;
   z-index: -1;
-  left: 1.65rem;
+  left: 1.2rem;
   top: 50%;
-  width: 0.5em;
-  height: 0.5em;
-  margin-top: -0.25em;
-  border-radius: 50%;
-  background: var(--fill);
-  transform: scale(0);
+  margin-top: -0.275em;
   transition: transform 0.6s var(--out);
 }
 
 @media (hover: hover) {
   .button:hover {
-    color: var(--on-fill);
+    color: var(--white);
   }
 
   .button:hover::after {
-    transform: scale(75);
+    transform: scale(70);
   }
 }
 
@@ -319,7 +263,7 @@ button {
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 0.3em;
-  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-decoration-color: color-mix(in srgb, currentColor 32%, transparent);
   transition: text-decoration-color 0.2s;
 }
 
@@ -333,16 +277,29 @@ button {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1.75rem;
+  gap: 0.75rem 1.25rem;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition-duration: 0.01ms !important;
-  }
+/* A list with a bead before every line. */
+.beads {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.beads li {
+  position: relative;
+  padding-left: 1.4rem;
+}
+
+.beads li::before {
+  content: '';
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--accent);
 }
 
 .visually-hidden {
@@ -353,4 +310,18 @@ button {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+[data-turning] * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
 }

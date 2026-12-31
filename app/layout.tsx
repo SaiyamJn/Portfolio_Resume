@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next';
 import { Mona_Sans } from 'next/font/google';
 import { Behaviour } from '@/components/Behaviour';
 import { Nav } from '@/components/Nav';
-import { Stage } from '@/components/stage/Stage';
 import { person, social } from '@/content/site';
 import './globals.css';
 import './reveal.css';
@@ -21,14 +20,13 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 };
 
-export const viewport: Viewport = { themeColor: '#eeddd6' };
+export const viewport: Viewport = { themeColor: '#180e1e' };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={sans.variable} suppressHydrationWarning>
       <body>
         <a className="skip" href="#content">Skip to content</a>
-        <Stage />
         <Nav />
         <Behaviour />
         {children}

@@ -1,79 +1,64 @@
-/* The first and the last panel are those of the home page. Everything between them is here.
-   Phones first. Wide layouts start at 900px. */
+/* The first and the last panel are the hero of the home page. What is only on these pages is here. */
+.next {
+  padding-top: clamp(2rem, 4vw, 4rem);
+}
+
+.next h2 a {
+  text-decoration: none;
+}
 
 .facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 2.75rem;
-  margin-block: 1.6rem 1.9rem;
+  gap: 1rem 2.5rem;
 }
 
-.facts dt {
+.facts dt,
+.stack dt {
   color: var(--soft);
   font-size: var(--step--1);
 }
 
-.facts dd {
+.facts dd,
+.stack dd {
   font-weight: 600;
+  text-wrap: balance;
 }
 
-.go {
-  margin-top: 1.9rem;
-}
-
-/* ---------- Body ---------- */
-.summary {
-  margin-top: clamp(1rem, 4vw, 4rem);
-  max-width: 34ch;
-  font-size: var(--step-3);
-  font-weight: 550;
-  letter-spacing: -0.028em;
-  line-height: 1.14;
-}
-
-.split {
+/* ---------- What it does ---------- */
+.points {
   display: grid;
-  gap: 2rem;
-  margin-top: clamp(3.5rem, 7vw, 6rem);
+  gap: 0 var(--gap);
+  margin-top: clamp(2.5rem, 4.5vw, 4.5rem);
 }
 
-.split > ul {
-  align-content: start;
-  margin-block: 0;
+.points li {
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--line);
+  font-size: var(--step-1);
+  line-height: 1.4;
 }
 
 .stack {
-  max-width: 34ch;
-  margin-top: 0.4rem;
-  font-weight: 600;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
 }
 
-.title {
-  max-width: 18ch;
-  font-size: var(--step-4);
-}
-
-.body > .title,
-.figures,
-.gallery {
-  margin-top: clamp(4.5rem, 9vw, 8rem);
-}
-
-.split:has(.title) {
-  margin-top: clamp(4.5rem, 9vw, 8rem);
+.stack dd {
+  margin-top: 0.25rem;
 }
 
 /* ---------- Results ---------- */
-.share {
+.results {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: clamp(1.5rem, 5vw, 4.5rem);
+  gap: 2.5rem clamp(1.5rem, 5vw, 5rem);
 }
 
-.share svg {
+.results svg {
   display: block;
   width: 100%;
-  fill: var(--fg);
+  fill: var(--soft);
 }
 
 .hit {
@@ -83,18 +68,17 @@
 }
 
 /* What it is compared with stays in the ink of the text. */
-.share figure + figure .hit {
+.results figure + figure .hit {
   fill: var(--fg);
 }
 
 /* The hits come in one after another. */
-@media (prefers-reduced-motion: no-preference) {
-  .share figure[data-state='wait'] .hit {
+@media screen and (prefers-reduced-motion: no-preference) {
+  .results figure[data-state='wait'] .hit {
     scale: 0.28;
-    fill: var(--fg);
   }
 
-  .share figure[data-state='in'] .hit {
+  .results figure[data-state='in'] .hit {
     animation: hit 0.7s var(--out) calc(var(--n) * 45ms) backwards;
   }
 }
@@ -102,7 +86,6 @@
 @keyframes hit {
   from {
     scale: 0.28;
-    fill: var(--fg);
   }
 
   40% {
@@ -110,89 +93,73 @@
   }
 }
 
-.share figcaption {
+.results figcaption {
   margin-top: 1rem;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
-.share strong,
+.results strong,
 .figures dt {
   display: block;
   font-size: var(--step-4);
-  font-stretch: 116%;
-  font-weight: 600;
+  font-stretch: 112%;
+  font-weight: 560;
   letter-spacing: -0.04em;
   line-height: 1.1;
 }
 
 .figures {
+  grid-column: 1 / -1;
   display: grid;
-  gap: 2rem;
-}
-
-.share + .figures,
-.split + .figures {
-  margin-top: clamp(3rem, 6vw, 5rem);
+  gap: 1.5rem;
 }
 
 .figures dd {
-  max-width: 34ch;
-  margin-top: 0.35rem;
+  max-width: 32ch;
+  margin-top: 0.25rem;
+  line-height: 1.4;
 }
 
 .method {
   max-width: 62ch;
-  margin-top: 2rem;
+  margin-top: clamp(2rem, 3.5vw, 3.5rem);
   color: var(--soft);
   font-size: var(--step--1);
 }
 
-.mine {
-  display: grid;
-  gap: 1.4rem;
-  font-size: var(--step-1);
-  line-height: 1.4;
-}
-
-.mine div {
-  margin-bottom: 1.2rem;
-}
-
-.mine p {
-  max-width: 46ch;
-}
-
-/* ---------- System ---------- */
-.system {
-  margin-top: 2.5rem;
-}
-
-/* One colour, deeper with every layer. */
-.system > li {
-  padding: 1.35rem clamp(1.1rem, 2.5vw, 2rem) 1.6rem;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--lilac) calc(28% + var(--deep) * 72%), var(--bg));
-}
-
-.system h3 {
-  font-size: var(--step-1);
+/* ---------- What I did ---------- */
+.mine li {
+  padding-block: clamp(1.25rem, 2vw, 2rem);
+  border-top: 1px solid var(--line);
+  font-size: var(--step-2);
+  font-weight: 530;
   letter-spacing: -0.02em;
+  line-height: 1.25;
+  text-wrap: balance;
 }
 
-/* Between two layers, dots run down. */
-.system > li + li {
+.mine li:last-child {
+  padding-bottom: 0;
+}
+
+/* ---------- How it fits together ----------
+   One layer under the other, and beads that run down between them. */
+.system > li {
   position: relative;
-  margin-top: 3.5rem;
+}
+
+.system > li + li {
+  margin-top: 3.25rem;
 }
 
 .system > li + li::before {
   content: '';
   position: absolute;
-  bottom: calc(100% + 0.4rem);
-  left: clamp(1.1rem, 2.5vw, 2rem);
+  bottom: calc(100% + 0.3rem);
+  left: 1.4rem;
   width: 6px;
-  height: 2.7rem;
-  background: radial-gradient(circle at 3px 3px, var(--accent) 2.2px, transparent 2.8px) 0 0 / 6px 10px repeat-y;
+  height: 2.65rem;
+  background: radial-gradient(circle at 3px 3px, var(--coral) 2.2px, transparent 2.8px) 0 0 / 6px 10px repeat-y;
   animation: run 0.9s linear infinite;
 }
 
@@ -202,19 +169,27 @@
   }
 }
 
+.system h3 {
+  margin-bottom: 0.75rem;
+  font-size: var(--step-2);
+}
+
 .system ul {
   display: grid;
-  gap: 1rem 2rem;
-  margin-top: 0.9rem;
+  gap: 0.75rem;
 }
 
 .system ul li {
-  color: color-mix(in srgb, var(--fg) 84%, transparent);
+  padding: 1.1rem 1.4rem 1.25rem;
+  border-radius: var(--radius-small);
+  background: var(--tile);
+  color: var(--soft);
   line-height: 1.4;
 }
 
 .system strong {
   display: block;
+  margin-bottom: 0.15rem;
   color: var(--fg);
   font-size: var(--step-1);
   font-weight: 600;
@@ -227,25 +202,25 @@
   gap: 2.5rem var(--gap);
 }
 
-.gallery + .gallery {
-  margin-top: 3rem;
-}
-
 .print {
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--radius-small);
+  box-shadow: 0 0 0 1px var(--line);
 }
 
 .gallery img {
   width: 100%;
 }
 
+/* Some windows were photographed with a border of their own. This cuts it off. */
+.gallery:not([data-phone]) img {
+  scale: 1.014;
+}
+
 .gallery figcaption {
-  max-width: 40ch;
+  max-width: 44ch;
   margin-top: 1rem;
   color: var(--soft);
-  font-size: var(--step--1);
-  line-height: 1.45;
 }
 
 .gallery[data-phone] {
@@ -258,7 +233,10 @@
 
 /* ---------- Wide ---------- */
 @media (min-width: 700px) {
-  .gallery,
+  .gallery {
+    display: flex;
+  }
+
   .gallery[data-phone] {
     display: flex;
   }
@@ -267,37 +245,86 @@
     flex-basis: 0;
     min-width: 0;
   }
-}
-
-@media (min-width: 900px) {
-  .split {
-    display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    column-gap: var(--gap);
-  }
-
-  .split > :first-child {
-    grid-column: 1 / 6;
-  }
-
-  .split > :last-child {
-    grid-column: 6 / -1;
-  }
 
   .figures {
-    grid-template-columns: repeat(2, 1fr);
-    column-gap: var(--gap);
-  }
-
-  .system > li {
-    display: grid;
-    grid-template-columns: 8rem 1fr;
-    align-items: baseline;
-    column-gap: 2rem;
+    grid-template-columns: 1fr 1fr;
+    column-gap: clamp(1.5rem, 5vw, 5rem);
   }
 
   .system ul {
-    grid-template-columns: repeat(3, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 900px) {
+  .points {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .points li {
+    padding-block: 1.25rem 2.5rem;
+  }
+
+  .stack {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--gap);
+  }
+
+  .stack dd {
+    grid-column: 2 / -1;
     margin-top: 0;
+  }
+
+  .mine li {
+    padding-left: calc((100% + var(--gap)) / 4);
+  }
+
+  /* The layers start on the same line as every other section. */
+  .system > li {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gap);
+  }
+
+  .system h3 {
+    grid-column: 1 / 4;
+    margin: 1rem 0 0;
+  }
+
+  .system ul {
+    grid-column: 4 / -1;
+  }
+
+  .system > li + li::before {
+    left: calc((100% + var(--gap)) / 4 + 1.4rem);
+  }
+}
+
+@media (min-width: 1100px) {
+  .lead {
+    max-width: 14ch;
+    white-space: normal;
+  }
+
+  .results {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gap);
+  }
+
+  .results figure {
+    grid-column: 1 / 4;
+  }
+
+  .results figure + figure {
+    grid-column: 5 / 8;
+  }
+
+  .figures {
+    grid-column: 9 / -1;
+    grid-template-columns: none;
+    align-content: start;
+    gap: 2rem;
   }
 }

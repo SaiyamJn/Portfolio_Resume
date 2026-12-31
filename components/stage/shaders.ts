@@ -1,110 +1,158 @@
-/** How many recent pointer positions leave ink behind. */
-export const TRAIL = 14;
-/** How many colours a ground gives its dots: --inks in app/globals.css. */
-export const INKS = 6;
+/** How many recent pointer positions still push beads aside. */
+export const TRAIL = 12;
+/** How far around the pointer beads make way, in square pixels. */
+const REACH = '5200.0';
+/** How many materials a shape may use, see `looks` in engine.ts. */
+export const INKS = 4;
 
 export const vertex = /* glsl */ `
 #define PI 3.14159265
-uniform float uMorph, uShow, uTime, uPixels, uFocal, uFlow, uEdge, uBurst;
-uniform vec2 uMode, uDark;
+uniform float uMorph, uShow, uTime, uPixels, uFocal, uBurst;
+uniform vec3 uInks[${INKS}];
 uniform float uBands[8];
-uniform vec3 uLight, uInks[${INKS * 2}];
 uniform vec3 uTrail[${TRAIL}];
 attribute vec4 aDotsA, aDotsB, aNormalsA, aNormalsB;
-attribute float aSeed;
-varying vec3 vInk;
-varying float vAlpha, vSize;
-
-/**
- * Which ink a dot takes, rounded down later. Between two inks, some dots take one and some the other, so every dot
- * stays a pure colour. A flow runs through all inks but the first, and brings its own pattern for the mixing.
- */
-float tone(float mode, float tag) {
-  if (mode < 0.5 || mode > 1.5) return tag + aSeed;
-  float t = fract(floor(tag) / 4096.0 - uFlow) * ${INKS - 1}.0;
-  return 1.0 + floor(t) + smoothstep(0.35, 1.0, fract(t)) + fract(tag);
-}
-
-float lift(float mode, float tag) {
-  return mode < 1.5 ? 0.0 : uBands[int(tag + 0.5)];
-}
+attribute float aShadeA, aShadeB, aSeed;
+varying vec3 vInk, vNormal, vView;
+varying float vSize, vShade;
 
 void main() {
-  // Each dot leaves a little earlier or later than its neighbours.
-  float m = smoothstep(aSeed * 0.4, aSeed * 0.4 + 0.6, uMorph);
+  // Each bead leaves a little earlier or later than its neighbours.
+  float m = smoothstep(aSeed * 0.45, aSeed * 0.45 + 0.55, uMorph);
   float fly = sin(m * PI);
 
-  vec2 on = vec2(lift(uMode.x, aNormalsA.w), lift(uMode.y, aNormalsB.w));
-  vec3 a = aDotsA.xyz * vec3(1.0 + 0.09 * on.x, 1.0, 1.0 + 0.09 * on.x);
-  vec3 b = aDotsB.xyz * vec3(1.0 + 0.09 * on.y, 1.0, 1.0 + 0.09 * on.y);
-  vec3 p = mix(a, b, m);
+  // A band that is chosen stands out from the body, and turns coral.
+  float on = mix(uBands[int(aNormalsA.w * 0.1 + 0.01)], uBands[int(aNormalsB.w * 0.1 + 0.01)], m);
+  vec3 p = mix(aDotsA.xyz, aDotsB.xyz, m);
+  p *= vec3(1.0 + 0.1 * on, 1.0, 1.0 + 0.1 * on);
+
   vec3 q = p * 2.4 + aSeed * 1.6;
   vec3 drift = vec3(
     sin(q.y * 1.3 + uTime * 0.5) + cos(q.z),
     sin(q.z * 1.2 + 1.3) + cos(q.x * 1.4 + uTime * 0.4),
     sin(q.x + 2.1) + cos(q.y * 1.1));
-  p += fly * 0.34 * drift;
-  // A click breaks the shape: dots fly out, each to its own distance, and come back.
-  p += uBurst * (normalize(p + 1e-4) * (0.15 + aSeed * 0.9) + drift * 0.16);
+  p += fly * 0.3 * drift;
+  // A click breaks the shape: beads fly out, each to its own distance, and come back.
+  p += uBurst * (normalize(p + 1e-4) * (0.12 + aSeed * 0.95) + drift * 0.18);
 
   vec4 view = modelViewMatrix * vec4(p, 1.0);
 
-  // The pointer leaves ink: dots near its path swell, rise and move on to other colours.
+  // Beads make way for the pointer, and close again behind it.
   vec2 onScreen = view.xy * uFocal / -view.z;
-  float ink = 0.0;
   vec2 push = vec2(0.0);
+  float near = 0.0;
   for (int i = 0; i < ${TRAIL}; i++) {
     vec2 away = onScreen - uTrail[i].xy;
-    float w = uTrail[i].z * exp(-dot(away, away) / 6400.0);
-    ink += w;
-    push += away * w * 0.12;
+    float w = uTrail[i].z * exp(-dot(away, away) / ${REACH});
+    near += w;
+    push += away * w;
   }
-  ink = min(ink, 1.0);
-  view.xy += push * min(1.0, 1.0 / max(ink, 1.0));
-  view.z += ink * 46.0;
+  near = min(near, 1.0);
+  view.xy += push * 0.3 / max(1.0, near);
+  view.z += near * 54.0;
 
-  // A dot takes its colour from the sheet it is over: past the edge, it changes with it.
-  bool below = onScreen.y < uEdge;
-  float dark = below ? uDark.y : uDark.x;
-
-  // Halftone, lit by a lamp close to the shape. On a light ground the shadows carry the ink, on a dark one the highlights do.
   vec3 normal = mix(aNormalsA.xyz, aNormalsB.xyz, m);
-  float lit = min(1.0, length(normal));
-  vec3 n = normalize(normalMatrix * normal + 1e-6);
-  vec3 lamp = modelViewMatrix[3].xyz + uLight * length(modelViewMatrix[0].xyz) * 1.6 - view.xyz;
-  float light = dot(n, normalize(lamp)) * 0.5 + 0.5;
-  float shade = mix(1.22, 0.45, smoothstep(0.14, 0.95, light));
-  float glow = mix(0.42, 1.08, smoothstep(0.3, 0.95, light));
-  float size = mix(1.0, mix(shade, glow, dark), lit);
-  // Dots at the rim shrink before they merge. On paper they may touch: that is what draws the outline.
-  float facing = dot(n, normalize(-view.xyz));
-  size *= mix(1.0, mix(smoothstep(-0.02, 0.3, facing), smoothstep(-0.02, 0.6, facing), dark), lit);
-  size *= 1.0 + 0.22 * mix(on.x, on.y, m);
-  size = mix(size, 0.6, fly * 0.8);
-  size *= 1.0 + 0.07 * sin(uTime * 1.2 + p.x * 3.0 + p.y * 4.0);
-  size *= (1.0 + ink * 0.85) * uShow;
+  vNormal = normalize(normalMatrix * normal + 1e-6);
+  // In the air a bead has no neighbours to shade it.
+  float loose = max(fly, min(1.0, uBurst * 1.5));
+  vShade = mix(mix(aShadeA, aShadeB, m), 1.0, loose);
+  vInk = mix(uInks[int(mod(aNormalsA.w, 10.0))], uInks[int(mod(aNormalsB.w, 10.0))], m);
+  vInk = mix(vInk, uInks[1], on);
+  vView = view.xyz;
 
-  float t = (m < 0.5 ? tone(uMode.x, aNormalsA.w) : tone(uMode.y, aNormalsB.w)) + ink * 2.4;
-  // A flow wraps round to the second ink. The first one is the colour of the text, and stays out of it.
-  if (max(m < 0.5 ? uMode.x : uMode.y, 0.0) == 1.0) t = 1.0 + mod(t - 1.0, ${INKS - 1}.0);
-  vInk = uInks[int(mod(floor(t), ${INKS}.0)) + (below ? ${INKS} : 0)];
-
-  float pixels = mix(aDotsA.w, aDotsB.w, m) * size * uPixels * uFocal / -view.z;
-  vAlpha = min(1.0, pixels / 1.4);
-  vSize = max(pixels, 1.4);
+  float size = mix(aDotsA.w, aDotsB.w, m) * (1.0 - loose * 0.35) * uShow;
+  vSize = size * uPixels * uFocal / -view.z;
   gl_PointSize = vSize + 1.0;
-  gl_Position = pixels < 0.15 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * view;
+  gl_Position = vSize < 0.6 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * view;
 }
 `;
 
+/** Each point is drawn as a small ball, under three lights: a white lamp in front, and one glow on either side. */
 export const fragment = /* glsl */ `
-varying vec3 vInk;
-varying float vAlpha, vSize;
+uniform vec3 uLamp, uKey, uLeft, uRight, uSky, uGround;
+varying vec3 vInk, vNormal, vView;
+varying float vSize, vShade;
 
 void main() {
-  float r = length(gl_PointCoord - 0.5) * (vSize + 1.0);
-  float a = clamp(vSize * 0.5 - r + 0.5, 0.0, 1.0) * vAlpha;
-  if (a < 0.01) discard;
-  gl_FragColor = vec4(vInk, a);
+  vec2 q = (gl_PointCoord - 0.5) * 2.0 * (vSize + 1.0) / vSize;
+  float r = dot(q, q);
+  float soft = fwidth(r);
+  float alpha = 1.0 - smoothstep(1.0 - soft, 1.0 + soft, r);
+  if (alpha < 0.02) discard;
+
+  // The ball's own surface, leaning towards that of the whole shape, so the shape reads first and the bead second.
+  vec3 ball = vec3(q.x, -q.y, sqrt(max(0.0, 1.0 - r)));
+  vec3 n = normalize(mix(ball, vNormal, 0.62));
+  vec3 eye = normalize(-vView);
+  vec3 lamp = normalize(uLamp - vView);
+
+  float key = max(0.0, (dot(n, lamp) + 0.16) / 1.16);
+  float edge = pow(1.0 - max(0.0, dot(mix(ball, vNormal, 0.8), eye)), 2.4);
+  // The glows come from behind, and follow the lamp a little.
+  float left = max(0.0, dot(n, vec3(-0.86, 0.1, 0.2)));
+  float right = max(0.0, dot(n, vec3(0.62, -0.72, 0.12)));
+  float gap = mix(0.36, 1.0, ball.z);
+
+  vec3 colour = vInk * (mix(uGround, uSky, n.y * 0.5 + 0.5) * gap * vShade + uKey * key * key * mix(0.55, 1.0, vShade));
+  vec3 glow = uLeft * (left * left * 1.1 + edge * left * 1.4) + uRight * (right * right * 1.1 + edge * right * 1.4);
+  colour += glow * gap * mix(0.35, 1.0, vShade) * (0.3 + 0.7 * vInk);
+  // The shine sits on every single bead.
+  colour += uKey * pow(max(0.0, dot(normalize(mix(ball, vNormal, 0.12)), normalize(lamp + eye))), 70.0) * 0.55 * vShade;
+  colour /= 1.0 + max(colour.r, max(colour.g, colour.b)) * 0.16;
+
+  gl_FragColor = vec4(colour, alpha);
+  #include <colorspace_fragment>
 }
 `;
+
+/** The body inside, seen only as the dark between the beads. Where the pointer pushes them aside it opens too. */
+export const body = {
+  vertex: /* glsl */ `
+varying vec3 vView;
+void main() {
+  vec4 view = modelViewMatrix * vec4(position, 1.0);
+  vView = view.xyz;
+  gl_Position = projectionMatrix * view;
+}
+`,
+  fragment: /* glsl */ `
+uniform vec3 uCore, uTrail[${TRAIL}];
+uniform float uFocal, uFilled;
+varying vec3 vView;
+void main() {
+  vec2 onScreen = vView.xy * uFocal / -vView.z;
+  float near = 0.0;
+  for (int i = 0; i < ${TRAIL}; i++) {
+    vec2 away = onScreen - uTrail[i].xy;
+    near += uTrail[i].z * exp(-dot(away, away) / ${REACH});
+  }
+  gl_FragColor = vec4(uCore, uFilled * (1.0 - smoothstep(0.03, 0.12, near)));
+  #include <colorspace_fragment>
+}
+`,
+};
+
+/** The wall behind the sculpture: a pool of light where the lamp points, dithered so that the dark shows no rings. */
+export const wall = {
+  vertex: /* glsl */ `
+varying vec2 vAt;
+void main() {
+  vAt = position.xy;
+  gl_Position = vec4(position.xy, 1.0, 1.0);
+}
+`,
+  fragment: /* glsl */ `
+uniform vec4 uPool;
+uniform vec3 uNear, uFar;
+uniform vec2 uSize;
+varying vec2 vAt;
+void main() {
+  vec2 d = (vAt * uSize * 0.5 - uPool.xy) / uPool.zw;
+  float light = exp(-dot(d, d) * 1.6);
+  gl_FragColor = vec4(mix(uFar, uNear, light), 1.0);
+  #include <colorspace_fragment>
+  float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  gl_FragColor.rgb += (noise - 0.5) / 255.0;
+}
+`,
+};

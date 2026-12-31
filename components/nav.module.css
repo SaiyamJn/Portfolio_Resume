@@ -1,18 +1,24 @@
-/* A bar of its own colours, always the reverse of the sheet under it, so it reads on every one of them. */
 .bar {
   position: fixed;
-  top: calc(var(--seam) + 0.65rem);
-  left: 50%;
+  inset: var(--seam) var(--seam) auto;
   z-index: 10;
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.35rem;
-  border-radius: 99px;
-  background: var(--fg);
-  color: var(--bg);
-  translate: -50% 0;
-  transition: translate 0.6s var(--out), --bg 0.2s ease, --fg 0.2s ease;
+  gap: clamp(1rem, 4vw, 2rem);
+  height: var(--nav);
+  padding-inline: var(--gutter);
+  border-radius: var(--radius-small);
+  color: var(--fg);
+  transition: translate 0.6s var(--out), background 0.4s;
+}
+
+/* Away from the first panel it brings a ground of its own. */
+.bar:not([data-state='top']) {
+  background: var(--plum);
+}
+
+.bar[data-state='hidden']:not(:has(:focus-visible)) {
+  translate: 0 calc(-100% - 2 * var(--seam));
 }
 
 .bar a {
@@ -20,76 +26,82 @@
 }
 
 .home {
-  display: grid;
-  place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-right: auto;
+  font-stretch: 108%;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .home svg {
-  height: 1.75rem;
-  transition: rotate 0.7s var(--out);
-}
-
-.home span {
-  display: none;
+  height: 1.9rem;
 }
 
 .links {
   display: flex;
+  gap: 0.25rem;
 }
 
 .links a {
   position: relative;
   display: block;
-  padding: 0.6rem 0.95rem;
-  border-radius: 99px;
+  padding: 0.65rem 0.85rem;
+  color: var(--soft);
   font-size: var(--step--1);
   font-weight: 550;
-  transition: background 0.3s;
+  transition: color 0.25s;
 }
 
-/* The dot marks where you are. */
-.links a::before {
+.links a[aria-current] {
+  color: var(--fg);
+}
+
+/* A bead marks where you are. */
+.links a::after {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: 0.2rem;
+  bottom: 0.1rem;
   width: 5px;
   height: 5px;
   margin-left: -2.5px;
   border-radius: 50%;
-  background: var(--amber);
-  transform: scale(0);
-  transition: transform 0.4s var(--out);
+  background: var(--coral);
+  scale: 0;
+  transition: scale 0.4s var(--out);
 }
 
-.links a[aria-current]::before {
-  transform: scale(1);
+.links a[aria-current]::after {
+  scale: 1;
 }
 
-.resume {
-  padding: 0.6rem 1.15rem;
+.resume,
+.open,
+.close {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 0;
   border-radius: 99px;
-  background: var(--bg);
-  color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
   font-size: var(--step--1);
   font-weight: 600;
+  transition: background 0.25s, color 0.25s;
 }
 
 @media (hover: hover) {
-  .home:hover svg {
-    rotate: 180deg;
-  }
-
   .links a:hover {
-    background: color-mix(in srgb, var(--bg) 18%, transparent);
+    color: var(--fg);
   }
 
   .resume:hover {
-    background: var(--amber);
-    color: var(--plum);
+    background: var(--indigo);
+    color: var(--white);
   }
 }
 
@@ -101,97 +113,57 @@
   display: none;
 }
 
-@media (max-width: 1000px) {
-  /* Panels are longer than the window here, so the bar makes room going down. */
-  .bar[data-hidden]:not(:has(:focus-visible)) {
-    translate: -50% calc(-100% - 2rem);
-  }
-
-  .bar {
-    justify-content: space-between;
-    width: calc(100% - 2 * var(--seam) - 1.3rem);
-  }
-
-  .home {
-    display: flex;
-    gap: 0.6rem;
-    width: auto;
-    padding-left: 0.6rem;
-  }
-
-  .home span {
-    display: block;
-    font-size: var(--step-0);
-    font-stretch: 112%;
-    font-weight: 650;
-    letter-spacing: -0.02em;
-  }
-
+@media (max-width: 1050px) {
   .links,
   .resume {
     display: none;
   }
 
-  .open,
-  .close {
-    display: block;
-    min-height: 2.75rem;
-    padding: 0 1.15rem;
-    border: 0;
-    border-radius: 99px;
-    background: var(--bg);
-    color: var(--fg);
-    font-size: var(--step--1);
-    font-weight: 600;
+  .open {
+    display: inline-flex;
   }
 
   .menu {
     position: fixed;
     inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
     width: 100%;
     height: 100%;
     max-width: none;
     max-height: none;
     margin: 0;
-    padding: 0 var(--gutter);
+    padding: 2rem calc(var(--seam) + var(--gutter)) 2.5rem;
     border: 0;
     background: var(--bg);
     color: var(--fg);
-    animation: open 0.5s var(--out);
+    animation: unfold 0.6s var(--out);
   }
 
   .close {
     position: absolute;
-    top: 1.25rem;
-    right: var(--gutter);
-    background: var(--fg);
-    color: var(--bg);
-  }
-
-  .menu ul {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    height: 100%;
-    padding-bottom: 2.5rem;
+    top: calc(var(--seam) + (var(--nav) - 2.75rem) / 2);
+    right: calc(var(--seam) + var(--gutter));
   }
 
   .menu li a {
     display: block;
-    padding: 0.35rem 0;
-    font-size: clamp(2.25rem, 11vw, 3.5rem);
-    font-stretch: 116%;
-    font-weight: 600;
+    padding: 0.4rem 0;
+    font-size: clamp(1.9rem, 9.5vw, 3.25rem);
+    font-stretch: 112%;
+    font-weight: 560;
     letter-spacing: -0.035em;
     line-height: 1.1;
   }
 }
 
-@keyframes open {
+@keyframes unfold {
   from {
-    clip-path: circle(0 at calc(100% - 4rem) 2.4rem);
+    clip-path: inset(0 0 100%);
   }
+
   to {
-    clip-path: circle(150% at calc(100% - 4rem) 2.4rem);
+    clip-path: inset(0);
   }
 }

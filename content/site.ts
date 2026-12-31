@@ -20,10 +20,7 @@ export const social = {
   alt: 'Saiyam N Bothra. I build AI agents and full-stack products. I design them, too.',
 };
 
-export type ShapeName =
-  | 'sheet' | 'loop' | 'films' | 'candles' | 'hollow' | 'wallet' | 'invoice'
-  | 'portrait' | 'layers' | 'sphere' | 'paper' | 'seal' | 'at'
-  | 'none';
+export type ShapeName = 'loop' | 'films' | 'candles' | 'hollow' | 'wallet' | 'invoice' | 'sphere' | 'at' | 'lost';
 
 export type Shot = { src: string; alt: string; caption: string; phone?: boolean };
 
@@ -34,14 +31,17 @@ export type Project = {
   summary: string;
   year: string;
   role: string;
+  /** The sculpture, what it shows for those who cannot see it, and a line under it. */
   shape: ShapeName;
   shapeAlt: string;
-  shapeNote?: string;
+  shapeNote: string;
+  /** The screens on its cover, from the `shots` below: one window, two that overlap, or three phones. */
+  cover: string[];
   points: string[];
   /** Names that match a skill in `toolkit` light up there. */
   stack: string[];
   links: { label: string; href: string }[];
-  /** Results out of a hundred, drawn as dots. */
+  /** Results out of a hundred, drawn as beads. */
   share?: { question: string; results: { hits: number; label: string }[] };
   figures?: { value: string; label: string }[];
   figuresNote?: string;
@@ -62,8 +62,9 @@ export const projects: Project[] = [
     year: '2025–2026',
     role: 'Team of four',
     shape: 'films',
-    shapeAlt: 'A landscape of dots with hills where similar films crowd together, coloured by height. One group of hills is white.',
-    shapeNote: 'Real output: AiRec’s map of 9,737 films. Hills are crowds of similar ones, and the white hills are animation.',
+    shapeAlt: 'A landscape strung from beads along its contour lines, with hills where similar films crowd together. One group of hills is coral.',
+    shapeNote: 'Real output: AiRec’s map of 9,737 films. Hills are crowds of similar ones, coral is animation.',
+    cover: ['airec-agent.webp'],
     points: [
       'Four model types, and every result comes with the reasons behind its score.',
       'Plain-language questions, read against the table’s own columns and values.',
@@ -107,7 +108,9 @@ export const projects: Project[] = [
     year: '2025',
     role: 'Team lead, three people',
     shape: 'candles',
-    shapeAlt: 'A candlestick chart built from dots, with a moving-average line running through it.',
+    shapeAlt: 'A candlestick chart built from beads: pearl candles for a rise, indigo for a fall, and a coral string for the moving average.',
+    shapeNote: 'Candles, and the moving average they leave behind.',
+    cover: ['fra-landing.webp'],
     points: [
       'Separate research, sentiment and portfolio agents, plus one that combines them.',
       'Price charts with a 20-day moving average and 14-day RSI, and any two stocks side by side.',
@@ -143,7 +146,9 @@ export const projects: Project[] = [
     year: '2026',
     role: 'Solo project',
     shape: 'hollow',
-    shapeAlt: 'The Hollow logo in three dimensions: a square frame with a smaller cube floating in its centre.',
+    shapeAlt: 'The Hollow logo in three dimensions: a square frame of pearl beads with a coral cube floating in its centre.',
+    shapeNote: 'The Hollow logo: a frame, and the core it protects.',
+    cover: ['hollow-home.webp'],
     points: [
       'Edit one page from two computers at once: Yjs merges the changes over WebSockets.',
       'Locked sections use AES-256-GCM, with a key derived from the password and never stored.',
@@ -178,7 +183,9 @@ export const projects: Project[] = [
     year: '2025–2026',
     role: 'Solo project',
     shape: 'wallet',
-    shapeAlt: 'The Wally logo in three dimensions: a wallet with two cards showing.',
+    shapeAlt: 'The Wally logo in three dimensions: a wallet with a coral clasp and two cards showing.',
+    shapeNote: 'The Wally logo: two cards in a wallet.',
+    cover: ['wally-reports.webp', 'wally-dashboard.webp', 'wally-divido.webp'],
     points: [
       'Savings, trip and investment accounts, with balances that update as you type.',
       'Divido splits a bill equally, by amount or by percentage, then simplifies who owes whom.',
@@ -213,7 +220,9 @@ export const projects: Project[] = [
     year: '2026',
     role: 'Solo project',
     shape: 'invoice',
-    shapeAlt: 'A stack of three invoices, with the total on the front one marked in colour.',
+    shapeAlt: 'A stack of three invoices, with the letterhead and the total on the front one in coral.',
+    shapeNote: 'Three invoices, down to the total.',
+    cover: ['gst-list.webp', 'gst-invoice.webp'],
     points: [
       'Works out CGST and SGST, or IGST, from the customer’s state.',
       'A background worker sends recurring invoices on their scheduled date and time.',
@@ -246,7 +255,7 @@ export const experience = [
     company: 'Capabl',
     role: 'Agentic AI Development Intern and Graphic Designer',
     dates: 'August 2026 to now',
-    place: 'Remote',
+    place: 'remote',
     points: [
       'Built and deployed the official page for Capabl’s National Level Agentic AI Hackathon on capabl.in.',
       'Work on the Capabl SuperApp across its AI layer, backend services and frontend.',
@@ -257,7 +266,7 @@ export const experience = [
     company: 'ANNAM.AI and IIT Ropar',
     role: 'MERN Stack Development Intern',
     dates: 'February to May 2026',
-    place: 'Virtual',
+    place: 'virtual',
     points: [
       'Built responsive React interfaces, and the Node.js and Express services behind them.',
       'Worked across the full MERN stack, with hands-on version control and debugging.',
@@ -267,7 +276,7 @@ export const experience = [
     company: 'Capabl',
     role: 'Agentic AI Development Intern',
     dates: 'October to December 2025',
-    place: 'Virtual',
+    place: 'virtual',
     points: ['Built an agentic system that automates financial risk evaluation and reporting, with LangChain and Gemini.'],
   },
   {
@@ -333,29 +342,20 @@ export const recognition: { title: string; what: string; status: string; year: s
 /** A certificate or a poster. */
 export type Piece = { file: string; title: string; from: string; date?: string };
 
-/**
- * The wall of certificates, row by row as on a wide screen. Each `file` is a pair in content/images/certificates:
- * file.webp for the wall and file-large.webp for reading.
- */
-export const certificates: Piece[][] = [
-  [
-    { file: 'ncdte', title: 'Best paper presentation', from: 'NCDTE, RV Institute of Technology and Management', date: 'May 2024' },
-    { file: 'machining-paper', title: 'Publication: surface roughness', from: 'HBRP Publication', date: 'October 2026' },
-    { file: 'energy-paper', title: 'Publication: smart energy', from: 'HBRP Publication', date: 'March 2026' },
-    { file: 'annam', title: 'MERN stack internship', from: 'ANNAM.AI, IIT Ropar', date: '2026' },
-  ],
-  [
-    { file: 'capabl', title: 'Applied AI internship', from: 'Capabl', date: 'September 2026' },
-    { file: 'infosys', title: 'Python Parallel Programming', from: 'Infosys Springboard course', date: 'October 2026' },
-    { file: 'scaler', title: 'Computer Networking', from: 'Scaler Topics course', date: 'October 2025' },
-    { file: 'hp', title: 'Agile Project Management', from: 'HP LIFE course', date: 'October 2025' },
-  ],
-  [
-    { file: 'indiaignite', title: 'IndiAignite', from: 'AI prototyping competition, took part', date: 'February 2026' },
-    { file: 'cultrang', title: 'HackOverFlow', from: 'CultRang ’26, took part', date: '2026' },
-    { file: 'aiverse', title: 'AIverse Challenge', from: 'Agentic AI Saksham, took part', date: 'December 2025' },
-    { file: 'fifty-frames', title: '50 Frames of Grey', from: 'Photography contest, took part', date: 'May 2024' },
-  ],
+/** Each `file` is a pair in content/images/certificates: file.webp for the wall and file-large.webp for reading. */
+export const certificates: Piece[] = [
+  { file: 'ncdte', title: 'Best paper presentation', from: 'NCDTE, RV Institute of Technology and Management', date: 'May 2024' },
+  { file: 'machining-paper', title: 'Publication: surface roughness', from: 'HBRP Publication', date: 'October 2026' },
+  { file: 'energy-paper', title: 'Publication: smart energy', from: 'HBRP Publication', date: 'March 2026' },
+  { file: 'annam', title: 'MERN stack internship', from: 'ANNAM.AI, IIT Ropar', date: '2026' },
+  { file: 'capabl', title: 'Applied AI internship', from: 'Capabl', date: 'September 2026' },
+  { file: 'infosys', title: 'Python Parallel Programming', from: 'Infosys Springboard course', date: 'October 2026' },
+  { file: 'scaler', title: 'Computer Networking', from: 'Scaler Topics course', date: 'October 2025' },
+  { file: 'hp', title: 'Agile Project Management', from: 'HP LIFE course', date: 'October 2025' },
+  { file: 'indiaignite', title: 'IndiAignite', from: 'AI prototyping competition, took part', date: 'February 2026' },
+  { file: 'cultrang', title: 'HackOverFlow', from: 'CultRang ’26, took part', date: '2026' },
+  { file: 'aiverse', title: 'AIverse Challenge', from: 'Agentic AI Saksham, took part', date: 'December 2025' },
+  { file: 'fifty-frames', title: '50 Frames of Grey', from: 'Photography contest, took part', date: 'May 2024' },
 ];
 
 /** Courses without a certificate to show. */

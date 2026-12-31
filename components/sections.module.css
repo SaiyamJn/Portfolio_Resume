@@ -1,602 +1,123 @@
-/* Phones first. Wide layouts start at 900px, and there every panel fits one window (--room is what its padding leaves). */
+/* Everything stands on the same lines: 1, 4 and 9 of twelve columns. Phones first, wide layouts from 900px. */
 
-.form {
-  width: 100%;
-  height: 100%;
-}
-
-.note {
-  margin-top: 1rem;
-  max-width: 34ch;
-  color: var(--soft);
-  font-size: var(--step--1);
-  line-height: 1.45;
-  transition: opacity 0.6s;
-}
-
-/* A note about a drawing waits for the drawing. */
-body:not(:has(canvas[data-live])) .note {
-  opacity: 0;
-}
-
-.rule {
-  height: 3px;
-  opacity: 0.5;
-}
-
-.title {
-  margin-left: -0.05em;
-}
-
-.small {
-  color: var(--soft);
-  font-size: var(--step-0);
-  font-stretch: 100%;
-  font-weight: 550;
-  letter-spacing: 0;
-}
-
-/* ---------- Hero ---------- */
-.hero {
+/* ---------- Head of a section ---------- */
+.heading {
   display: grid;
-  grid-template-rows: auto minmax(17rem, 1fr) auto;
-  gap: 1.25rem;
-  min-height: calc(100svh - 2 * var(--seam));
+  gap: 1.25rem var(--gap);
+  margin-bottom: clamp(2.25rem, 4.2vw, 4.25rem);
 }
 
-/* Names stand behind the dots, so shapes can lean over them. */
-.name,
-.projectName {
-  position: relative;
-  z-index: -1;
-}
-
-.name {
-  font-size: 17.4vw;
-  font-stretch: 116%;
-  font-weight: 700;
-  letter-spacing: -0.05em;
-  line-height: 0.86;
-  margin-left: -0.06em;
-  white-space: nowrap;
-}
-
-.name > span {
-  display: block;
-}
-
-.heroForm {
-  grid-row: 2;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  margin: -2.75rem 0 -0.5rem 12%;
-}
-
-.heroForm .form {
-  flex: 1;
-  min-height: 0;
-}
-
-.heroForm .note {
-  margin: 0.5rem 0 0 auto;
+.heading h2 {
+  font-size: var(--step-5);
 }
 
 .intro {
-  grid-row: 3;
-  animation: rise 1.1s 0.2s var(--out) both;
+  max-width: 38ch;
+  color: var(--soft);
+  font-size: var(--step-1);
+  line-height: 1.4;
+}
+
+.intro a {
+  color: var(--fg);
+}
+
+/* ---------- Hero and contact ----------
+   The first and the last panel: words on either side of a sculpture, and one line across the whole width. */
+.hero,
+.contact {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - 2 * var(--seam));
+  padding-block: calc(var(--nav) + 0.5rem) clamp(1.5rem, 2.4vw, 2.5rem);
+}
+
+.heroSeat,
+.contactSeat {
+  flex: 1 0 14rem;
+}
+
+.heroSeat {
+  order: -1;
+  margin-bottom: 1.5rem;
+}
+
+.name,
+.email {
+  font-stretch: 112%;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+}
+
+/* As wide as the panel. A word or two on each line on a phone, everything on one line everywhere else. */
+.name {
+  margin-left: -0.04em;
+  font-size: 22.2cqi;
 }
 
 .lead {
-  max-width: 24ch;
-  font-size: var(--step-2);
-  font-weight: 550;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  margin-top: 1.5rem;
+  font-size: min(var(--step-3), 9.3cqi);
+  font-weight: 530;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  text-wrap: balance;
 }
 
 .lead span {
   display: block;
-  white-space: nowrap;
 }
 
 .now {
-  max-width: 44ch;
-  margin: 1rem 0 1.75rem;
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.now p {
+  max-width: 42ch;
   color: var(--soft);
 }
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(0.35em);
-  }
+.contact {
+  padding-top: clamp(4.5rem, 8.5vw, 8.5rem);
 }
 
-/* ---------- Work, and the first and last sheet of a case study ---------- */
-.work,
-.sheet {
-  display: flex;
-  flex-direction: column;
+.contactText h2 {
+  font-size: var(--step-5);
 }
 
-/* Its parts stand in the grid of the panel, next to the one shape all projects share. */
-.project:not([hidden]) {
-  display: contents;
-}
-
-.work > .title {
-  font-size: var(--step-3);
-}
-
-.picks {
-  display: flex;
-  gap: 0.5rem;
-  margin: 1.25rem calc(-1 * var(--gutter)) 2.25rem;
-  padding: 0.25rem var(--gutter);
-  overflow-x: auto;
-  scroll-padding-inline: var(--gutter);
-  scrollbar-width: none;
-}
-
-.picks button {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 3.75rem;
-  padding: 0.35rem 1rem 0.35rem 0.35rem;
-  border: 0;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--fg) 9%, transparent);
-  font-size: var(--step--1);
-  font-weight: 600;
-  line-height: 1.2;
-  text-align: left;
-  transition: background 0.3s, color 0.3s;
-}
-
-.picks img {
-  width: 4.5rem;
-  height: 3.05rem;
-  border-radius: 9px;
-  object-fit: cover;
-  object-position: top;
-}
-
-.picks [aria-pressed='true'] {
-  background: var(--fg);
-  color: var(--bg);
-}
-
-@media (hover: hover) {
-  .picks [aria-pressed='false']:hover {
-    background: color-mix(in srgb, var(--fg) 20%, transparent);
-  }
-}
-
-/* On a phone the shape comes between the name and the text. The name keeps its place in the order, because a lower
-   one would also paint it under the panel. */
-.projectForm {
-  order: 1;
-  margin-block: -1.5rem 1.75rem;
-}
-
-.copy {
-  position: relative;
-  z-index: 1;
-  order: 2;
-}
-
-.projectForm .form {
-  height: min(86vw, 50svh);
-}
-
-/* As large as the longest word allows. */
-.projectName {
-  --size: min(20vw, 126vw / var(--longest));
-  max-width: 7.4em;
-  font-size: var(--size);
-  font-stretch: 120%;
-  font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 0.88;
-  margin-left: -0.05em;
-}
-
-.projectName a {
-  text-decoration: none;
-}
-
-.line {
-  font-size: var(--step-2);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-.points {
-  display: grid;
-  gap: 0.7rem;
-  margin-block: 1.4rem;
-  max-width: 54ch;
-}
-
-.points li {
-  position: relative;
-  padding-left: 1.35rem;
-}
-
-.points li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.5em;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.meta {
-  max-width: 54ch;
-  margin-bottom: 1.6rem;
+.contactText p {
+  max-width: 26ch;
+  margin-top: 1rem;
   color: var(--soft);
-  font-size: var(--step--1);
-}
-
-.meta strong {
-  color: var(--fg);
-  font-weight: 600;
-}
-
-/* ---------- Panels with a shape on one side ---------- */
-.split {
-  display: grid;
-  gap: 2.5rem;
-}
-
-.split > * {
-  min-width: 0;
-}
-
-.title + .sideForm {
-  margin-top: 1.75rem;
-}
-
-.sideForm .form {
-  height: 78vw;
-  max-height: 56svh;
-}
-
-.sideForm .note {
-  margin-top: 1.25rem;
-}
-
-/* ---------- About ---------- */
-.portrait .form {
-  height: 100vw;
-  max-height: 66svh;
-}
-
-.statement {
-  margin-bottom: 2.5rem;
-  font-size: var(--step-3);
-  font-weight: 550;
-  letter-spacing: -0.028em;
-  line-height: 1.22;
-}
-
-/* A marker drawn over the words, one ink after the other. */
-.statement mark {
-  padding: 0 0.1em;
-  margin-inline: -0.04em;
-  border-radius: 0.14em;
-  color: var(--plum);
-  background: linear-gradient(var(--ink) 0 0) 0 70% / 100% 0.98em no-repeat;
-  box-decoration-break: clone;
-}
-
-.statement mark:nth-of-type(1) { --ink: var(--indigo); color: #fff; }
-.statement mark:nth-of-type(2) { --ink: var(--amber); }
-.statement mark:nth-of-type(3) { --ink: var(--coral); }
-.statement mark:nth-of-type(4) { --ink: var(--lilac); }
-
-.school {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.8rem 1.5rem;
-  align-items: end;
-  padding-top: 0.9rem;
-}
-
-.school .rule,
-.group .rule {
-  grid-column: 1 / -1;
-}
-
-.school strong {
-  font-weight: 600;
-}
-
-.school p {
-  color: var(--soft);
+  font-size: var(--step-1);
   line-height: 1.4;
 }
 
-.school .result {
-  color: var(--fg);
-  font-size: var(--step-3);
-  font-stretch: 116%;
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1;
-  text-align: right;
-  white-space: nowrap;
-}
-
-.result small {
-  font-size: var(--step--1);
-  font-stretch: 100%;
-  font-weight: 550;
-  letter-spacing: 0;
-}
-
-.aside {
-  margin-top: 1.75rem;
-  color: var(--soft);
-}
-
-/* ---------- Rows that open ---------- */
-.row {
-  interpolate-size: allow-keywords;
-}
-
-.row summary {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.35rem 1.5rem;
-  padding-bottom: 1.1rem;
-  list-style: none;
-  cursor: pointer;
-}
-
-.row summary::-webkit-details-marker {
-  display: none;
-}
-
-.row .rule {
-  grid-column: 1 / -1;
-  margin-bottom: 0.75rem;
-}
-
-.dates {
-  color: var(--soft);
-  font-size: var(--step--1);
-  line-height: 1.7;
-}
-
-/* A plus that turns into a cross. */
-.row summary::after {
-  content: '';
-  grid-area: 2 / 2 / 4 / 3;
-  align-self: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 50%;
-  background:
-    linear-gradient(currentColor 0 0) center / 0.8rem 2px no-repeat,
-    linear-gradient(currentColor 0 0) center / 2px 0.8rem no-repeat,
-    color-mix(in srgb, var(--fg) 9%, transparent);
-  transition: rotate 0.5s var(--out), background-color 0.3s, color 0.3s;
-}
-
-.row[open] summary::after {
-  rotate: 45deg;
-  background-color: var(--accent);
-  color: var(--on-accent);
-}
-
-@media (hover: hover) {
-  .row:not([open]) summary:hover::after {
-    background-color: var(--fg);
-    color: var(--bg);
-  }
-}
-
-.row::details-content {
-  height: 0;
-  overflow: clip;
-  transition: height 0.55s var(--out), content-visibility 0.55s allow-discrete;
-}
-
-.row[open]::details-content {
-  height: auto;
-}
-
-.rowBody {
-  max-width: 60ch;
-  padding-bottom: 1.4rem;
-}
-
-.rowBody .points {
-  margin-block: 0;
-}
-
-.rowTitle {
-  font-size: var(--step-2);
-}
-
-.row summary p:not(.status) {
-  margin-top: 0.3rem;
-  line-height: 1.35;
-}
-
-.workTitle {
-  max-width: 44ch;
-  font-size: var(--step-1);
-  font-stretch: 108%;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  text-wrap: pretty;
-}
-
-.status {
-  width: fit-content;
-  margin-bottom: 0.5rem;
-  padding: 0.15rem 0.7rem;
-  border-radius: 99px;
-  background: var(--fg);
-  color: var(--bg);
-  font-size: var(--step--1);
-  font-weight: 600;
-}
-
-/* ---------- Toolkit ---------- */
-.filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1.75rem;
-}
-
-.filter button {
-  min-height: 2.75rem;
-  padding: 0 1.1rem;
-  border: 1.5px solid color-mix(in srgb, var(--fg) 22%, transparent);
-  border-radius: 99px;
-  background: none;
-  color: var(--fg);
-  font-size: var(--step--1);
-  font-weight: 600;
-  transition: background 0.25s, color 0.25s, border-color 0.25s;
-}
-
-.filter button[aria-pressed='true'] {
-  border-color: transparent;
-  background: var(--fg);
-  color: var(--bg);
-}
-
-@media (hover: hover) {
-  .filter button:not([aria-pressed='true']):hover {
-    border-color: var(--fg);
-  }
-}
-
-.count {
-  margin: 0.9rem 0 1.5rem;
-  color: var(--soft);
-}
-
-.group {
-  display: grid;
-  gap: 0.35rem 2rem;
-  padding-bottom: 0.9rem;
-}
-
-.group .rule {
-  margin-bottom: 0.6rem;
-}
-
-.group .small {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6em;
-  padding-top: 0.25em;
-}
-
-.group .small::before {
-  content: '';
-  width: 0.65em;
-  height: 0.65em;
-  border-radius: 50%;
-  background: var(--ink);
-}
-
-.skills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.15rem 1.1rem;
-  font-size: var(--step-1);
-  font-weight: 550;
-  letter-spacing: -0.015em;
-  line-height: 1.35;
-}
-
-.skills li {
-  transition: opacity 0.35s, color 0.35s;
-}
-
-.skills li[data-off] {
-  opacity: 0.16;
-}
-
-/* The tools a project uses take the ink of their group, and so does a group under the pointer. */
-.skills:has([data-off]) li:not([data-off]) {
-  color: var(--ink);
-}
-
-@media (hover: hover) {
-  .group:hover .skills li {
-    color: var(--ink);
-  }
-}
-
-/* ---------- Design ---------- */
-.design {
-  display: grid;
-  gap: 1.5rem;
-}
-
-.designText {
-  max-width: 44ch;
-  line-height: 1.45;
-}
-
-.posters {
-  min-width: 0;
-}
-
-/* ---------- Contact ---------- */
-.contact {
-  display: grid;
-  grid-template-rows: auto minmax(16rem, 1fr) auto auto;
-  gap: 2rem;
-  min-height: calc(100svh - 2 * var(--seam));
-}
-
-.contact .lead {
-  margin-top: 1.4rem;
-}
-
-.ways {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.75rem;
-  margin-top: 1.25rem;
-}
-
-.contactForm .form {
-  min-height: 16rem;
+.contactSeat {
+  margin-block: 1.5rem;
 }
 
 .email {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.25rem 2rem;
+  margin-left: -0.03em;
+  font-size: 9.14cqi;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.email a {
-  font-size: clamp(1.6rem, 6.9vw, 7.5rem);
-  font-stretch: 106%;
-  font-weight: 600;
-  letter-spacing: -0.045em;
-  line-height: 1.1;
-  text-decoration: none;
-  overflow-wrap: anywhere;
+.ways {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  margin-top: 1.75rem;
+}
+
+.ways ul {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0 2rem;
 }
 
 .footer {
@@ -604,363 +125,333 @@ body:not(:has(canvas[data-live])) .note {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.25rem 2rem;
+  margin-top: clamp(1.5rem, 2.4vw, 2.5rem);
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
   color: var(--soft);
   font-size: var(--step--1);
 }
 
-/* ---------- Wide ---------- */
-@media (min-width: 900px) {
-  .hero,
-  .work,
-  .sheet,
-  .split,
-  .contact {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--gap);
-  }
-
-  .hero {
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-
-  .name {
-    grid-area: 1 / 1 / 2 / -1;
-    font-size: min(13.4vw, max(40svh - 10rem, 7rem));
-  }
-
-  .intro {
-    grid-area: 2 / 1 / 3 / 6;
-    align-self: end;
-    padding-top: 0.75rem;
-  }
-
-  .heroForm {
-    grid-area: 1 / 7 / 3 / -1;
-    margin: -1.5rem 0 0;
-  }
-
-  .heroForm .note {
-    margin: 0 0 0 auto;
-  }
-
-  .sheet {
-    grid-template-rows: auto minmax(0, 1fr);
-    row-gap: clamp(1rem, 3svh, 2.5rem);
-  }
-
-  .work {
-    grid-template-rows: auto auto minmax(0, 1fr);
-    row-gap: clamp(1rem, 3svh, 2.25rem);
-  }
-
-  .work > .title {
-    grid-area: 1 / 1 / 2 / 3;
-    align-self: center;
-    font-size: var(--step-2);
-  }
-
-  .picks {
-    grid-area: 1 / 3 / 2 / -1;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    margin: 0;
-    padding: 0;
-    overflow: visible;
-  }
-
-  .projectName {
-    --size: min(16vw, 80vw / var(--longest), 38svh / var(--lines));
-    grid-area: 1 / 1 / 2 / -1;
-  }
-
-  .copy {
-    grid-area: 2 / 1 / 3 / 7;
-    align-self: end;
-  }
-
-  .projectForm {
-    grid-area: 1 / 7 / 3 / -1;
-    align-self: center;
-    margin: 0;
-  }
-
-  .projectForm .form {
-    height: min(44vw, 72svh);
-  }
-
-  .projectForm .note {
-    margin-inline: auto;
-    text-align: center;
-  }
-
-  .work .projectName {
-    --size: min(15vw, 70vw / var(--longest), 25svh / var(--lines));
-    grid-row: 2;
-  }
-
-  .work .copy {
-    grid-row: 3;
-  }
-
-  .work .projectForm {
-    grid-row: 2 / 4;
-  }
-
-  .work .projectForm .form {
-    height: min(42vw, 62svh);
-  }
-
-  .split > * {
-    grid-column: 6 / -1;
-  }
-
-  .split > :first-child {
-    grid-column: 1 / 6;
-  }
-
-  .flip > * {
-    grid-row: 1;
-  }
-
-  .flip > .side:first-child {
-    grid-column: 8 / -1;
-  }
-
-  .flip > :last-child {
-    grid-column: 1 / 8;
-  }
-
-  .wall > :first-child {
-    grid-column: 1 / 5;
-  }
-
-  .wall > :last-child {
-    grid-column: 5 / -1;
-    justify-self: end;
-    width: min(100%, var(--room) * 1.5 - 17rem);
-  }
-
-  .side {
-    display: flex;
-    flex-direction: column;
-    height: var(--room);
-  }
-
-  .side .sideForm {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  .sideForm .form {
-    flex: 1;
-    min-height: 0;
-    max-height: none;
-  }
-
-  /* The longest of these headings has to fit its columns. */
-  .side .title {
-    font-size: min(var(--step-5), 6.2vw);
-  }
-
-  .wall .side .title {
-    font-size: min(var(--step-5), 4.7vw);
-  }
-
-  .portrait .form {
-    height: var(--room);
-    max-height: 46vw;
-  }
-
-  .statement {
-    margin-bottom: clamp(1.25rem, 4svh, 2.5rem);
-    font-size: clamp(1.6rem, 9svh - 2.25rem, 3.05vw);
-  }
-
-  .school {
-    padding-top: min(0.9rem, 1.5svh);
-  }
-
-  .aside {
-    margin-top: min(1.75rem, 2.5svh);
-  }
-
-  .row summary {
-    grid-template-columns: 10rem 1fr auto;
-    gap: 0 1.5rem;
-    padding-bottom: min(1.1rem, 1.8svh);
-  }
-
-  .row summary::after {
-    grid-area: 2 / 3;
-  }
-
-  .rowBody {
-    padding-left: 11.5rem;
-    max-width: calc(11.5rem + 58ch);
-  }
-
-  .flip .row summary {
-    grid-template-columns: 6rem 1fr auto;
-  }
-
-  .flip .rowBody {
-    padding-left: 7.5rem;
-  }
-
-  .filter {
-    gap: 0.4rem;
-    margin-top: clamp(1rem, 2.5svh, 1.75rem);
-  }
-
-  .filter button {
-    min-height: 2.25rem;
-    padding: 0 0.9rem;
-  }
-
-  .count {
-    margin: 0.6rem 0 clamp(0.75rem, 2svh, 1.5rem);
-  }
-
-  .group {
-    grid-template-columns: 8.5rem 1fr;
-    padding-bottom: min(1.25rem, 1.5svh);
-  }
-
-  .group .rule {
-    margin-bottom: min(0.75rem, 1.2svh);
-  }
-
-  .skills {
-    column-gap: 0.9rem;
-    font-size: min(var(--step-1), 2.35svh, 1.65vw);
-    line-height: 1.3;
-  }
-
-  .design {
-    grid-template-columns: 1fr auto;
-    grid-template-rows: auto 1fr;
-    align-items: end;
-    gap: clamp(1.25rem, 3svh, 2.25rem) var(--gap);
-  }
-
-  .posters {
-    grid-column: 1 / -1;
-  }
-
-  .contact {
-    grid-template-rows: minmax(0, 1fr) auto auto;
-    row-gap: clamp(1rem, 3svh, 2rem);
-  }
-
-  .contact > :first-child {
-    grid-column: 1 / 7;
-    padding-top: 3svh;
-  }
-
-  .contactForm {
-    grid-column: 7 / -1;
-  }
-
-  .email,
-  .footer {
-    grid-column: 1 / -1;
-  }
+/* ---------- About ---------- */
+.about {
+  display: grid;
+  gap: 2.5rem var(--gap);
 }
 
-/* A laptop with a low window. */
-@media (min-width: 900px) and (max-height: 820px) {
-  .work .projectName {
-    --size: min(13vw, 60vw / var(--longest), 17svh / var(--lines));
-  }
-
-  .work .line {
-    font-size: var(--step-1);
-  }
-
-  .work .points,
-  .rowBody {
-    font-size: var(--step--1);
-  }
-
-  .work .points {
-    gap: 0.35rem;
-    margin-block: 0.9rem;
-  }
-
-  .work .meta {
-    margin-bottom: 1rem;
-  }
-
-  .count {
-    margin-block: 0.4rem 0.6rem;
-  }
-
-  .rowTitle {
-    font-size: var(--step-1);
-  }
-
-  .workTitle {
-    max-width: 52ch;
-    font-size: var(--step-0);
-  }
-
-  .status {
-    margin-bottom: 0.25rem;
-    padding-block: 0;
-  }
-
-  .rowBody {
-    padding-bottom: 0.75rem;
-  }
+.portrait {
+  align-self: start;
+  overflow: hidden;
+  max-width: 24rem;
+  border-radius: var(--radius-small);
 }
 
-@media (min-width: 900px) and (max-width: 1200px) {
-  .picks img {
-    width: 3rem;
-  }
-
-  .picks button {
-    gap: 0.5rem;
-    padding-right: 0.5rem;
-  }
-
-  .group {
-    grid-template-columns: 7rem 1fr;
-  }
+.portrait img {
+  width: 100%;
 }
 
-/* ---------- Tied to the scroll, where the browser can do it by itself ---------- */
+.statement {
+  view-timeline: --read;
+  font-size: var(--step-3);
+  font-weight: 530;
+  letter-spacing: -0.03em;
+  line-height: 1.16;
+}
+
+/* The words darken as they are read. Before that they are still dark enough to read. */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .statement {
-      view-timeline: --statement block;
-    }
-
-    .statement span,
-    .statement mark {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .statement span {
       animation: read linear both;
-      animation-timeline: --statement;
-      animation-range: cover calc(16% + var(--at) * 34%) cover calc(24% + var(--at) * 34%);
-    }
-
-    .statement mark {
-      animation-name: mark;
+      animation-timeline: --read;
+      animation-range: cover calc(12% + var(--at) * 34%) cover calc(20% + var(--at) * 34%);
     }
   }
 }
 
 @keyframes read {
   from {
-    opacity: 0.16;
+    color: #776c8c;
   }
 }
 
-@keyframes mark {
-  from {
-    background-size: 0 0.98em;
-    color: var(--plum);
+.small {
+  margin-bottom: 1.1rem;
+  font-size: var(--step-1);
+  letter-spacing: -0.02em;
+}
+
+.schools {
+  margin-top: clamp(2.5rem, 4.5vw, 4.5rem);
+}
+
+.school {
+  padding-block: 1rem;
+  border-top: 1px solid var(--line);
+  line-height: 1.4;
+}
+
+.school strong {
+  display: block;
+  margin-top: 0.6rem;
+  font-weight: 600;
+}
+
+.school p:last-child {
+  margin-top: 0.25rem;
+  color: var(--soft);
+  font-size: var(--step--1);
+}
+
+.result {
+  font-size: var(--step-3);
+  font-stretch: 112%;
+  font-weight: 560;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.result small {
+  color: var(--soft);
+  font-size: var(--step-0);
+  font-stretch: 100%;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* ---------- Rows ----------
+   When, what, and more about it. Used for jobs, and for papers and prizes. */
+.row {
+  position: relative;
+  display: grid;
+  gap: 0.75rem var(--gap);
+  padding-block: clamp(1.75rem, 2.8vw, 2.75rem);
+  border-top: 1px solid var(--line);
+}
+
+.row:last-child {
+  padding-bottom: 0;
+}
+
+/* Under the pointer the rule turns into a string of beads. */
+.row::before {
+  content: '';
+  position: absolute;
+  inset: -5px 0 auto;
+  height: 9px;
+  background: radial-gradient(circle, var(--accent) 2.6px, transparent 3.3px) 0 0 / 9px 9px repeat-x var(--bg);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.9s var(--out);
+}
+
+@media (hover: hover) {
+  .row:hover::before {
+    clip-path: inset(0);
+  }
+}
+
+.when {
+  color: var(--soft);
+}
+
+.what h3 {
+  font-size: var(--step-2);
+  line-height: 1.14;
+  text-wrap: pretty;
+}
+
+.what p {
+  max-width: 48ch;
+  margin-top: 0.6rem;
+}
+
+.more {
+  margin-top: 0.5rem;
+}
+
+.status {
+  font-weight: 600;
+}
+
+/* ---------- Wide ---------- */
+@media (min-width: 700px) {
+  .name {
+    font-size: calc(min(1, 15 / var(--letters)) * 12.86cqi);
+    white-space: nowrap;
+  }
+
+  .hero {
+    display: grid;
+    grid-template: minmax(17rem, 1fr) auto auto / repeat(2, minmax(0, 1fr));
+    column-gap: var(--gap);
+    align-items: end;
+  }
+
+  .lead {
+    font-size: 3.6vw;
+  }
+
+  .heroSeat {
+    grid-area: 1 / 1 / 2 / -1;
+    align-self: stretch;
+  }
+
+  .hero .now {
+    margin-top: 1.5rem;
+  }
+
+  .name {
+    grid-area: 3 / 1 / 4 / -1;
+    margin-top: 2rem;
+  }
+
+  .contact {
+    display: grid;
+    grid-template: minmax(17rem, 1fr) auto auto auto / repeat(2, minmax(0, 1fr));
+    column-gap: var(--gap);
+    min-height: min(calc(100svh - 2 * var(--seam)), 52rem);
+  }
+
+  .contactText {
+    align-self: end;
+    padding-bottom: 1.5rem;
+  }
+
+  .email,
+  .ways,
+  .footer {
+    grid-column: 1 / -1;
+  }
+
+  .ways,
+  .ways ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 2rem;
+  }
+
+  .about {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .portrait {
+    grid-column: 1 / 5;
+    max-width: none;
+  }
+
+  .story {
+    grid-column: 5 / -1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .schools ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+}
+
+@media (min-width: 900px) {
+  .heading:has(.intro),
+  .row {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .heading {
+    align-items: end;
+    align-items: last baseline;
+  }
+
+  .heading h2:not(:only-child) {
+    grid-column: 1 / 9;
+  }
+
+  .intro {
+    grid-column: 9 / -1;
+  }
+
+  .story {
+    padding-left: var(--gap);
+  }
+
+  .when {
+    grid-column: 1 / 4;
+    padding-top: 0.35em;
+  }
+
+  .what {
+    grid-column: 4 / 9;
+  }
+
+  .more {
+    grid-column: 9 / -1;
+    margin-top: 0;
+    padding-top: 0.35em;
+  }
+}
+
+@media (min-width: 1100px) {
+  .hero,
+  .contact {
+    display: grid;
+    grid-template: minmax(17rem, 1fr) auto / repeat(12, minmax(0, 1fr));
+    column-gap: var(--gap);
+    align-items: end;
+    min-height: calc(100svh - 2 * var(--seam));
+  }
+
+  .heroSeat,
+  .contactSeat {
+    grid-area: 1 / 4 / 2 / 10;
+    align-self: stretch;
+    margin-block: 0 1rem;
+  }
+
+  /* Over the canvas, but only as wide as the words, so the sculpture can be reached from every side. */
+  .lead,
+  .contactText {
+    grid-area: 1 / 1 / 2 / 6;
+    justify-self: start;
+    margin: 0;
+    padding-bottom: 1.5rem;
+  }
+
+  /* Grows with the window, as the sculpture next to it does. */
+  .lead {
+    font-size: min(2.75vw, 5.2svh);
+    white-space: nowrap;
+  }
+
+  .contactText h2 {
+    max-width: 4em;
+  }
+
+  .hero .now,
+  .ways {
+    grid-area: 1 / 10 / 2 / -1;
+    margin: 0;
+    padding-bottom: 1.5rem;
+  }
+
+  .name {
+    grid-area: 2 / 1 / 3 / -1;
+    margin-top: 0;
+  }
+
+  .email {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  .ways,
+  .ways ul {
+    display: grid;
+    gap: 0.75rem 2rem;
+  }
+
+  .ways ul {
+    grid-template-columns: auto auto;
+    gap: 0 2rem;
   }
 }
